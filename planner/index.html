@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="art/icon.webp">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dungekon build planner</title>
+<link rel="stylesheet" href="common.css">
+<style>
+:root{color-scheme:dark;--bg:#0b0e19;--panel:#111628;--slot:#080b15;--raised:#1b2238;--line:#2c3a63;--gold:#f0c66a;--edge:#c9a052;--ink:#e6dccb;--dim:#9298aa;--red:#c2372e;--good:#7fbf5a;--bad:#e0645a;--t0:#ff5348;--kon:#ff4fd8;--teal:#5fd3c6;
+--r0:#5fd35f;--r1:#5b9bff;--r2:#ffe04a;--r3:#ff8a2b;--r4:#35e6d4;--r5:#ffdb9a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,"Noto Serif",serif;font-weight:700;line-height:1.05;margin:0;color:var(--gold)}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ic{display:inline-block;flex:none;width:var(--s,40px);height:var(--s,40px);background:var(--slot) url(atlas.webp) no-repeat;border-radius:6px}
+.btn{background:var(--red);border:1px solid #e05a50;border-radius:10px;padding:10px 18px;min-height:46px;font-weight:800;color:#fff}
+.btn.alt{background:#141a30;border-color:var(--line);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-page="planner">
+<header id="top"></header>
+<script src="common.js"></script>
+
+<style>
+#home{min-height:100vh;display:grid;grid-template-rows:auto 1fr}
+.hero{position:relative;background:#05060b url(art/pano.webp) center/cover;min-height:min(62vh,560px);display:grid;place-items:end center;padding:24px 16px 40px;text-align:center}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0b0e1900 0%,#0b0e1966 45%,var(--bg) 100%)}
+.hero>div{position:relative;z-index:1;display:grid;justify-items:center;gap:10px}
+.hero img{width:112px;height:112px;border-radius:22px;border:2px solid var(--edge);box-shadow:0 10px 40px #000c}
+.hero h1{font-size:clamp(38px,7vw,72px);text-shadow:0 4px 24px #000}
+.hero p{margin:0;font-family:Cinzel,serif;font-size:clamp(18px,2.6vw,26px);color:var(--ink);letter-spacing:1px}
+.homebtns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:26px 16px}
+.homebtns .btn{min-width:180px;font-size:18px;min-height:54px}
+.homebox{max-width:760px;width:100%;margin:0 auto;padding:0 16px 40px}
+.homebox .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.codein{display:flex;gap:10px;flex-wrap:wrap}
+.codein input{flex:1 1 300px;background:var(--slot);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px;min-height:46px;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--gold)}
+.note{color:var(--dim);font-size:14px;margin:10px 0 0}
+.msg{font-size:14px;min-height:1.3em;margin-top:8px;color:var(--dim)}.msg.ok{color:var(--good)}.msg.err{color:var(--bad)}
+.mine{display:grid;gap:8px}
+.mine div{display:flex;gap:8px;align-items:center}
+.mine button.l{flex:1;text-align:left;background:var(--slot);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:50px;display:flex;align-items:center;gap:10px}
+.x{background:none;border:1px solid var(--line);border-radius:8px;min-width:44px;min-height:44px;color:var(--dim)}
+</style>
+<section id="home">
+  <div class="hero"><div>
+    <img src="art/icon.webp" alt="Dungekon Online icon" width="112" height="112">
+    <h1>Dungekon Online</h1>
+    <p data-t="planner">Build Planner</p>
+  </div></div>
+  <div>
+    <div class="homebtns">
+      <button class="btn alt" id="h-load" type="button" data-t="load_code">Load code</button>
+      <button class="btn alt" id="h-saved" type="button" data-t="saved_builds">Saved builds</button>
+      <button class="btn" id="h-new" type="button" data-t="new_build">New build</button>
+    </div>
+    <div class="homebox">
+      <div class="card" id="h-loadbox" hidden>
+        <h2 style="font-size:20px;margin-bottom:10px" data-t="load_title">Load a build code</h2>
+        <div class="codein"><input id="h-code" spellcheck="false" autocomplete="off" data-tp="load_ph" placeholder="Paste a code that starts with DK1-"><button class="btn" id="h-go" type="button" data-t="load">Load</button></div>
+        <div class="msg" id="h-msg"></div>
+      </div>
+      <div class="card" id="h-savedbox" hidden>
+        <h2 style="font-size:20px;margin-bottom:10px" data-t="saved_builds">Saved builds</h2>
+        <div class="mine" id="h-mine"></div>
+        <p class="note" data-t="saved_note">Saved builds stay in this browser only. To share a build, copy its code.</p>
+      </div>
+      <p class="note" style="text-align:center" data-t="home_note">Plan a hero, copy the build code and share it on Discord. The planner runs only in your browser and never connects to the game.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+#pick{min-height:100vh;padding:28px max(4vw,16px) 40px}
+#pick .in{max-width:1240px;margin:0 auto}
+#pick h2{font-size:clamp(28px,4vw,40px);text-align:center;margin:6px 0 22px}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.hc{position:relative;border:2px solid var(--line);border-radius:16px;overflow:hidden;background:#05060b;padding:0;aspect-ratio:558/900;display:block;width:100%}
+.hc img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
+.hc:hover{border-color:var(--gold)}.hc:hover img{transform:scale(1.04)}
+.hc span{position:absolute;inset:auto 0 0 0;padding:28px 10px 12px;background:linear-gradient(180deg,#0000,#000d 60%);font-family:Cinzel,serif;font-size:22px;color:var(--gold);text-align:center}
+.hc small{display:block;font-family:"Alegreya Sans",sans-serif;font-size:14px;color:var(--ink)}
+.back{background:none;border:0;color:var(--dim);font-weight:800;min-height:44px;padding:0}
+</style>
+<section id="pick" hidden>
+  <div class="in">
+    <button type="button" class="back" id="pk-back">← <span data-g="sel_back">Back</span></button>
+    <h2 data-t="choose_class">Choose your class</h2>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+
+<style>
+#ed .bar{background:linear-gradient(180deg,#1a0e12,var(--bg));border-bottom:1px solid var(--line);padding:12px max(4vw,16px)}
+.bar .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.logo{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:left}
+.logo img{width:46px;height:46px;border-radius:10px;border:1px solid var(--edge)}
+.logo b{font-family:Cinzel,serif;color:var(--gold);font-size:20px;line-height:1.1;display:block}
+.logo small{color:var(--dim);font-size:13px}
+.who{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-left:auto}
+.who label{display:grid;gap:2px;font-size:13px;color:var(--dim)}
+.who input{background:var(--slot);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:16px;min-height:44px}
+#bname{width:min(230px,60vw)}#blvl{width:80px}
+.clsb{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:4px 12px 4px 4px;min-height:44px;font-weight:800;color:var(--gold)}
+.clsb img{width:36px;height:36px;border-radius:8px;object-fit:cover;object-position:top}
+.tools{background:var(--raised);border-bottom:1px solid var(--line);padding:10px max(4vw,16px)}
+.tools .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools .btn{min-height:44px;padding:8px 14px}
+#msg{flex:1 1 100%;margin-top:0}
+</style>
+<section id="ed" hidden>
+  <div class="bar"><div class="in">
+    <div class="who">
+      <button type="button" class="clsb" id="clsb" data-tt="change_class" title="Change class"></button>
+      <label for="bname"><span data-t="build_name">Build name</span><input id="bname" maxlength="40" data-tp="my_build" placeholder="My build"></label>
+      <label for="blvl"><span data-g="prof_lvl">Level</span><input id="blvl" type="number" min="1" max="70" value="70"></label>
+    </div>
+  </div></div>
+  <div class="tools"><div class="in">
+    <button class="btn" id="saveb" type="button" data-t="save_build">Save build</button>
+    <button class="btn alt" id="newb" type="button" data-t="new_build">New build</button>
+    <span class="sub" style="flex:1 1 220px" data-t="save_hint">Save to get a code you can share. Whoever opens it sees the finished build.</span>
+    <div class="msg" id="msg"></div>
+  </div></div>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:16px max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:flex;gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;min-height:46px;color:var(--dim);font-weight:800;font-size:17px}
+.tabs button[aria-selected=true]{color:var(--gold);border-color:var(--red)}
+.tabs .n{font-size:13px;color:var(--dim);font-weight:500;margin-left:4px}
+.hint{color:var(--dim);font-size:15px;margin:0 0 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.slotbtn{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--slot);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:62px}
+.slotbtn:hover,.slotbtn.on{border-color:var(--edge)}
+.slotbtn b{display:block;font-size:15px}
+.slotbtn small{display:block;color:var(--dim);font-size:13px;line-height:1.3}
+.empty .ic{background-image:none;border:1px dashed var(--line)}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim);margin:3px 4px 0 0}
+.tag.bad{border-color:var(--bad);color:var(--bad)}
+.desc{font-size:15px;margin:6px 0 0}
+.sub{font-size:13px;color:var(--dim)}
+input[type=search]{background:var(--slot);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px;width:100%}
+select{background:var(--slot);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;font-size:16px;max-width:100%}
+.list{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));margin-top:12px;max-height:680px;overflow:auto;padding-right:4px}
+.item{display:flex;gap:10px;align-items:flex-start;text-align:left;background:var(--slot);border:1px solid var(--line);border-radius:10px;padding:9px;width:100%}
+.item:hover{border-color:var(--edge)}.item.on{border-color:var(--gold);background:#1a1a22}
+.item:disabled{opacity:.4;cursor:default}
+.item b{font-size:15px}.item p{margin:2px 0 0;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chips>span{font-size:13px;color:var(--dim);min-width:64px}
+.chip{background:var(--slot);border:1px solid var(--line);border-radius:999px;padding:5px 12px;min-height:36px;font-size:14px;font-weight:800;color:var(--dim)}
+.chip[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#1d1a14}
+.fbox{display:grid;gap:8px;margin-top:10px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{background:var(--slot);border:0;border-right:1px solid var(--line);padding:6px 10px;min-height:40px;min-width:40px;font-weight:800;color:var(--dim);font-size:14px}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--raised);color:var(--gold)}
+.seg button.t0[aria-pressed=true]{color:var(--t0)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+</style>
+<main>
+<div>
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" id="t-skills" aria-selected="true" data-p="skills"><span data-g="nav_abil">Skills</span></button>
+    <button role="tab" id="t-talents" aria-selected="false" data-p="talents"><span data-g="nav_skills">Talents</span><span class="n" id="n-tal"></span></button>
+    <button role="tab" id="t-asc" aria-selected="false" data-p="asc"><span data-g="star_hero">Ascendancy</span><span class="n" id="n-asc"></span></button>
+    <button role="tab" id="t-gear" aria-selected="false" data-p="gear"><span data-t="gear">Gear</span></button>
+    <button role="tab" id="t-charms" aria-selected="false" data-p="charms"><span data-g="stash_charms">Charms</span> &amp; <span data-g="nav_minion">Pet</span></button>
+  </div>
+
+<style>
+.fbar{display:grid;grid-template-columns:minmax(200px,2fr) repeat(4,minmax(130px,1fr));gap:8px;margin-top:12px}
+@media(max-width:900px){.fbar{grid-template-columns:1fr 1fr}.fbar .q{grid-column:1/-1}}
+.fbar label{display:grid;gap:3px;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--dim)}
+.fbar select,.fbar input{width:100%;text-transform:none;letter-spacing:0;color:var(--ink)}
+.fbar select.on{border-color:var(--gold);color:var(--gold)}
+.fhd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.reset{background:none;border:0;color:var(--dim);font-weight:800;min-height:40px;text-decoration:underline}
+.sk{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.skslot h3{font-size:16px;margin-bottom:8px}
+.vars{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.vars button{border:1px solid var(--line);border-radius:8px;background:var(--slot);padding:2px;min-height:44px;min-width:44px}
+.vars button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.sups{display:grid;gap:6px;margin-top:8px}
+.sups button{display:flex;gap:8px;align-items:center;text-align:left;background:var(--slot);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:44px;font-size:14px}
+.sups button[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
+</style>
+  <section class="pane" id="p-skills" role="tabpanel" aria-labelledby="t-skills">
+    <p class="hint" data-t="hint_skills">Every class can use every skill that fits its weapon. You set the weapon in Gear. Pick one Strike, one Power and two Arts, then an element and a support for each.</p>
+    <div class="sk" id="skslots"></div>
+    <div class="card" style="margin-top:16px" id="skpick"></div>
+  </section>
+
+<style>
+.stars{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-bottom:12px}
+.stars .slotbtn{min-height:64px}.stars .lock{opacity:.5}
+.orb{width:44px;height:44px;border-radius:50%;flex:none;border:2px solid #000;box-shadow:inset 0 -6px 12px #0008,0 0 12px var(--c,#0000)}
+.tree{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#090b10 center/cover;padding:14px 8px 18px}
+.tree::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#141822dd,#090b10ee)}
+.tree>*{position:relative}
+.thead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:0 8px 10px}
+.thead h3{font-size:22px}
+.trow{position:relative;display:grid;grid-template-columns:46px 1fr 1fr 1fr;align-items:start;min-height:100px}
+.spine{position:absolute;left:calc(46px + (100% - 46px)/2);top:0;bottom:0;width:4px;transform:translateX(-50%);background:#8a6a3655;border-radius:2px}
+.spine.lit{background:var(--c);box-shadow:0 0 8px var(--c)}
+.hline{position:absolute;top:31px;left:calc(46px + (100% - 46px)/6);right:calc((100% - 46px)/6);height:3px;background:#ffffff14}
+.hline.lit{background:color-mix(in srgb,var(--c) 55%,transparent)}
+.gate{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:#0c1018;border:2px solid #3a3f4d;color:var(--dim);margin:14px 0 0 6px;z-index:1}
+.gate.open{background:#1a2440;border-color:var(--c);color:var(--ink)}
+.tn{display:grid;justify-items:center;gap:6px;background:none;border:0;padding:0 2px;text-align:center;z-index:1}
+.tn .ring{position:relative;width:62px;height:62px;border-radius:50%;background:#070a14;border:3px solid #3a3f4d;display:grid;place-items:center;box-shadow:0 0 0 3px #000}
+.tn .ring .ic{border-radius:50%}
+.tn.cap .ring{width:66px;height:66px;border-radius:14px;transform:rotate(45deg)}
+.tn.cap .ring .ic{transform:rotate(-45deg);border-radius:10px}
+.tn .rk{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:#000;border:1px solid #3a3f4d;border-radius:999px;font-size:12px;font-weight:800;padding:0 7px;color:var(--dim);white-space:nowrap}
+.tn.cap .rk{transform:translateX(-50%) rotate(-45deg);bottom:-4px;left:auto;right:-14px}
+.tn .nm{font-size:13px;line-height:1.15;color:var(--dim);max-width:120px;margin-top:4px}
+.tn.has .ring{border-color:var(--c);box-shadow:0 0 0 3px #000,0 0 16px var(--c)}
+.tn.has .rk{border-color:var(--c);color:var(--gold)}
+.tn.has .nm{color:var(--ink)}
+.tn.full .rk{background:var(--c);color:#000}
+.tn.no{opacity:.42}
+.tn:hover .ring{border-color:var(--gold)}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:12px;padding:14px 8px 4px;border-top:1px solid #ffffff14}
+.kc{display:flex;gap:10px;align-items:flex-start;text-align:left;background:#070a14cc;border:1px solid #3a3f4d;border-radius:10px;padding:10px;width:100%}
+.kc .gem{flex:none;width:22px;height:22px;transform:rotate(45deg);border:2px solid #3a3f4d;background:#0c1018;margin:4px 4px 0 2px;border-radius:4px}
+.kc b{display:block;font-size:15px}.kc p{margin:2px 0 0;font-size:13px;color:var(--dim);line-height:1.35}
+.kc.has{border-color:var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 40%,transparent)}
+.kc.has .gem{background:var(--c);border-color:var(--c);box-shadow:0 0 10px var(--c)}
+.kc.has b{color:var(--gold)}.kc.has p{color:var(--ink)}
+.kc.no{opacity:.5}.kc:hover{border-color:var(--gold)}
+.tip{position:fixed;z-index:30;max-width:340px;background:#05070e;border:1px solid var(--edge);border-radius:10px;padding:10px 12px;font-size:14px;pointer-events:none;box-shadow:0 8px 30px #000a}
+.tip b{color:var(--gold);font-size:15px}.tip .nx{color:var(--good)}
+.minus[aria-pressed=true]{border-color:var(--red);color:#fff;background:#3a1512}
+</style>
+  <section class="pane" id="p-talents" role="tabpanel" aria-labelledby="t-talents" hidden>
+    <p class="hint" data-t="hint_talents">One point per level. Slot 1 takes a main star, slots 2 to 4 take side boards and open at 15, 30 and 50 points. Click to add a point, right-click or Shift-click to take one back.</p>
+    <div class="stars" id="stars"></div>
+    <div id="boardwrap"></div>
+  </section>
+
+  <section class="pane" id="p-asc" role="tabpanel" aria-labelledby="t-asc" hidden>
+    <p class="hint" data-t="hint_asc">Choose one ascendancy. You get a point at levels 10, 20, 30, 40, 55 and 70. Each row needs a pick in the row above, and the last row allows only one.</p>
+    <div class="stars" id="asclist"></div>
+    <div id="ascboard"></div>
+  </section>
+
+<style>
+.gear{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.gc{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--slot);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:84px}
+.gc:hover{border-color:var(--edge)}
+.gc .pic{flex:none;width:64px;height:64px;border-radius:10px;background:#05070e;border:2px solid #2a3150;display:grid;place-items:center;overflow:hidden}
+.gc .pic img{width:56px;height:56px;object-fit:contain}
+.gc.set .pic{border-color:var(--rc)}
+.gc.unset .pic img{opacity:.28;filter:grayscale(1)}
+.gc b{display:block;font-size:15px}.gc small{display:block;font-size:13px;color:var(--dim);line-height:1.35}
+.gc .sl{font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--dim)}
+dialog{padding:0;border:1px solid var(--edge);border-radius:16px;background:var(--panel);color:var(--ink);width:min(1060px,96vw);max-height:92vh;box-shadow:0 20px 80px #000}
+dialog::backdrop{background:#03040ad0}
+.dhd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:2}
+.dhd h3{font-size:22px}
+.dbody{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;padding:16px;overflow:auto;max-height:calc(92vh - 70px)}
+@media(max-width:860px){.dbody{grid-template-columns:minmax(0,1fr)}}
+.itc{align-self:start;background:linear-gradient(180deg,#0d1120,#06080f);border:2px solid var(--rc);border-radius:12px;padding:14px;box-shadow:0 0 24px color-mix(in srgb,var(--rc) 25%,transparent)}
+@media(min-width:861px){.itc{position:sticky;top:0}}
+.itc .top{display:flex;gap:12px;align-items:center}
+.itc .top .pic{width:84px;height:84px;flex:none;border-radius:12px;background:#05070e;border:1px solid #2a3150;display:grid;place-items:center}
+.itc .top .pic img{width:74px;height:74px;object-fit:contain}
+.itc h4{margin:0;font-family:Cinzel,serif;font-size:19px;line-height:1.15;color:var(--rc)}
+.itc .kind{font-size:13px;color:var(--dim)}
+.itc hr{border:0;border-top:1px solid #ffffff18;margin:10px 0}
+.ln{display:flex;justify-content:space-between;gap:8px;font-size:15px;padding:2px 0}
+.ln .tb{flex:none;font-size:12px;font-weight:800;border:1px solid var(--line);border-radius:6px;padding:0 6px;color:var(--dim);align-self:center}
+.ln .tb.t0{color:var(--t0);border-color:var(--t0)}
+.ln.sec{color:#b9c3dd}
+.itc .sg{background:#10131f;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px}
+.itc .sg b{display:block}
+.itc .ft{font-size:12px;color:var(--dim);margin-top:10px}
+.ged{display:grid;gap:16px;align-content:start}
+.ged h5{margin:0 0 6px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
+.aff{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin-top:6px}
+@media(max-width:560px){.aff{grid-template-columns:minmax(0,1fr) auto}.aff .seg{grid-column:1/-1;order:3}}
+.gemrow{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.gemrow select{width:100%}
+.ged .list{max-height:320px}
+</style>
+  <section class="pane" id="p-gear" role="tabpanel" aria-labelledby="t-gear" hidden>
+    <p class="hint" data-t="hint_gear">Click a slot to plan the item. Anyone who loads the code sees the same item window.</p>
+    <div class="gear" id="gear"></div>
+  </section>
+
+<style>
+.ch{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));margin-bottom:14px}
+</style>
+  <section class="pane" id="p-charms" role="tabpanel" aria-labelledby="t-charms" hidden>
+    <p class="hint" data-t="hint_charms">Four charm slots open at levels 10, 40, 55 and 70. One pet with its star level.</p>
+    <h3 style="font-size:18px;margin-bottom:8px" data-g="stash_charms">Charms</h3>
+    <div class="ch" id="charms"></div>
+    <h3 style="font-size:18px;margin:6px 0 8px" data-g="nav_minion">Pet</h3>
+    <div class="ch" id="petslot"></div>
+    <div class="card" id="cpick"></div>
+  </section>
+</div>
+
+<style>
+aside{display:grid;gap:14px;align-content:start}
+aside .card h2{font-size:20px;margin-bottom:10px}
+.portrait{border-radius:12px;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/10;background:#000}
+.portrait img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.sum{display:grid;gap:6px;font-size:15px}
+.sum div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #1d2540;padding-bottom:4px}
+.sum span:last-child{color:var(--gold);font-weight:800;text-align:right}
+@media(min-width:1001px){aside{position:sticky;top:12px;align-self:start}}
+</style>
+<aside>
+  <div class="card"><div class="portrait"><img id="sumimg" alt=""></div><h2 style="margin-top:12px" id="sumtitle">This build</h2><div class="sum" id="sum"></div></div>
+</aside>
+</main>
+</section>
+<style>
+#vw{min-height:100vh}
+#vw .bar .in{justify-content:space-between}
+.vhero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.vhero .bg{position:absolute;inset:0;background:center/cover;filter:blur(2px) brightness(.45);transform:scale(1.05)}
+.vhero .in{position:relative;max-width:1240px;margin:0 auto;padding:26px max(4vw,16px);display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:end}
+@media(max-width:640px){.vhero .in{grid-template-columns:110px minmax(0,1fr);gap:14px}}
+.vhero img.card{width:100%;aspect-ratio:558/900;object-fit:cover;border-radius:14px;border:2px solid var(--edge);box-shadow:0 10px 40px #000c}
+.vhero h1{font-size:clamp(28px,5vw,52px);text-shadow:0 3px 18px #000}
+.vhero .meta{font-size:clamp(16px,2vw,20px);margin:6px 0 12px;color:var(--ink)}
+.vbadge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--gold);border:1px solid var(--edge);border-radius:999px;padding:3px 12px;background:#0b0e19cc;margin-bottom:10px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:8px;background:#0b0e19d9;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px;font-size:14px;font-weight:800}
+.pill .dot{width:22px;height:22px;border-radius:50%}
+.vmain{max-width:1240px;margin:0 auto;padding:10px max(4vw,16px) 50px;display:grid;gap:30px}
+.vsec h2{font-size:24px;margin:18px 0 12px;display:flex;align-items:baseline;gap:10px}
+.vsec h2 small{font-family:"Alegreya Sans",sans-serif;font-size:15px;color:var(--dim);font-weight:500}
+.vsk{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.vsk .card{display:grid;gap:8px;align-content:start}
+.vsk .hd{display:flex;gap:12px;align-items:center}
+.vsk .kind{font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
+.vsk b{font-size:17px}
+.vsk .sup{display:flex;gap:8px;align-items:center;color:var(--teal);font-size:14px;font-weight:800}
+.vtabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.vtabs button{display:flex;align-items:center;gap:8px;background:var(--slot);border:1px solid var(--line);border-radius:999px;padding:5px 14px 5px 5px;min-height:44px;font-weight:800;color:var(--dim)}
+.vtabs button[aria-pressed=true]{border-color:var(--c);color:var(--ink);box-shadow:0 0 12px color-mix(in srgb,var(--c) 35%,transparent)}
+.vtabs .dot{width:30px;height:30px;border-radius:50%}
+#vw .tn,#vw .kc{cursor:default}
+.vch{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.vch .card{display:flex;gap:12px;align-items:flex-start}
+.vch b{display:block;font-size:16px}.vch p{margin:2px 0 0;font-size:14px}
+.empty-note{color:var(--dim);font-size:15px;margin:0}
+dialog.ro{width:min(500px,96vw)}dialog.ro .ged{display:none}
+dialog.ro .dbody{grid-template-columns:minmax(0,440px);justify-content:center}
+</style>
+<section id="vw" hidden>
+  <div class="bar"><div class="in">
+    <span></span><div class="row"><button class="btn alt" type="button" id="vlink" hidden data-t="copy_link">Copy link</button><button class="btn" type="button" id="vcopy" data-t="copy_code">Copy code</button></div>
+  </div></div>
+  <div class="vhero"><div class="bg" id="vbg"></div><div class="in">
+    <img class="card" id="vimg" alt="">
+    <div><span class="vbadge" data-t="shared_badge">Shared build · view only</span><h1 id="vname"></h1><p class="meta" id="vmeta"></p><div class="pills" id="vpills"></div></div>
+  </div></div>
+  <div class="vmain">
+    <div class="msg" id="vmsg" style="margin:0"></div>
+    <section class="vsec"><h2><span data-g="nav_abil">Skills</span></h2><div class="vsk" id="vskills"></div></section>
+    <section class="vsec"><h2><span data-g="nav_skills">Talents</span> <small id="vtalpts"></small></h2><div class="vtabs" id="vtabs"></div><div id="vtree"></div></section>
+    <section class="vsec"><h2><span data-g="star_hero">Ascendancy</span> <small id="vascpts"></small></h2><div id="vasc"></div></section>
+    <section class="vsec"><h2><span data-t="gear">Gear</span> <small data-t="click_item">click an item to see it</small></h2><div class="gear" id="vgear"></div></section>
+    <section class="vsec"><h2><span data-g="stash_charms">Charms</span> &amp; <span data-g="nav_minion">Pet</span></h2><div class="vch" id="vch"></div></section>
+  </div>
+</section>
+
+<style>
+#sdlg{width:min(560px,94vw)}
+#sdlg .sb{padding:16px;display:grid;gap:12px}
+#scode{width:100%;background:var(--slot);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;min-height:46px;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--gold)}
+</style>
+<dialog id="sdlg" aria-labelledby="sdlg-t"><div class="dhd"><h3 id="sdlg-t" data-t="build_saved">Build saved</h3><button type="button" class="x" id="sclose" data-tg="ban_close" aria-label="Close">✕</button></div>
+  <div class="sb"><p class="hint" style="margin:0" data-t="save_info">This is the code for your build. Whoever opens it sees the finished build and cannot change it.</p>
+  <input id="scode" readonly spellcheck="false" aria-label="Build code">
+  <div class="row"><button class="btn" type="button" id="scopy" data-t="copy_code">Copy code</button><button class="btn alt" type="button" id="slink" hidden data-t="copy_link">Copy link</button><button class="btn alt" type="button" id="sview" data-t="see_like">See it like others will</button></div>
+  <div class="msg" id="smsg" style="margin:0"></div><p class="note" id="snote" style="margin:0"></p></div></dialog>
+<dialog id="gdlg" aria-labelledby="gdlg-t"><div class="dhd"><h3 id="gdlg-t"></h3><button type="button" class="btn" id="gdone">Done</button></div><div class="dbody"><div class="itc" id="itc"></div><div class="ged" id="ged"></div></div></dialog>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D=null,A=null,S=null,RO=false,curIdx=null;
+const KINDS=['basic','strong','special','special'];
+const LANGS=[["en","English"],["de","Deutsch"],["es","Español-España"],["fr","Français"],["pl","Polski"],["pt-BR","Português-Brasil"],["ru","Русский"],["tr","Türkçe"],["es-419","Español-Latinoamérica"],["zh-CN","简体中文"],["zh-TW","繁體中文"],["ja","日本語"],["ko","한국어"],["th","ภาษาไทย"],["vi","Tiếng Việt"],["id","Bahasa Indonesia"]];
+let LANG='en',TX={},EN={};
+const t=(k,...a)=>String(TX[k]??EN[k]??k).replace(/\{(\d)\}/g,(_,i)=>a[+i]??'');
+const G=k=>D&&D.gt&&D.gt[k]||k;
+const KN=k=>G('abs_'+k);
+const TYK=['projectile','aoe','melee','spell','attack','duration','summon','channel'];
+const TYN=k=>k==='bleed'?G('btag_bleed'):G('prop_'+k);
+const ELN=e=>D.ui.elem[e]||e;
+const WN=w=>G('w_'+w);
+const TIERN=r=>G({2:'rar_rare',3:'rar_legendary',4:'rar_mythic',5:'rar_divine'}[r]);
+const nf=n=>Number(n).toLocaleString(LANG);
+const blank=c=>({v:1,c,l:70,n:'',w:'',sk:[null,null,null,null],st:['','','',''],tp:{},sp:[],a:'',an:[],ch:['','','',''],pet:'',ps:1,g:{}});
+let ui={tab:'skills',sk:0,board:0,gs:'weapon',cp:'charm',cs:0,cq:'',cr:-1,sq:'',fq:'',fe:'',fc:'',ft:'',fw:null,minus:false};
+
+const icon=(n,s=40,extra='')=>{if(!n||!A||A.pos[n]==null)return `<span class="ic" style="--s:${s}px;background-image:none;${extra}"></span>`;const i=A.pos[n],f=s/A.S;
+  return `<span class="ic" style="--s:${s}px;background-size:${A.w*f}px ${A.h*f}px;background-position:-${(i%A.cols)*s}px -${Math.floor(i/A.cols)*s}px;${extra}"></span>`};
+function applyStatic(){document.documentElement.lang=LANG;document.title='Dungekon Online · '+t('planner');
+  for(const el of document.querySelectorAll('[data-t]'))el.textContent=t(el.dataset.t);
+  for(const el of document.querySelectorAll('[data-g]'))el.textContent=G(el.dataset.g);
+  for(const el of document.querySelectorAll('[data-tp]'))el.placeholder=t(el.dataset.tp);
+  for(const el of document.querySelectorAll('[data-tt]'))el.title=t(el.dataset.tt);
+  document.getElementById('lang').setAttribute('aria-label',G('opt_lang'));
+  for(const el of document.querySelectorAll('[data-tg]'))el.setAttribute('aria-label',G(el.dataset.tg));
+  $('#lang').innerHTML=LANGS.map(([c,n])=>`<option value="${c}" ${c===LANG?'selected':''}>${n}</option>`).join('')}
+const rc=r=>`var(--r${Math.max(0,Math.min(5,r))})`;
+let msgT=0;function msg(t,k='',el='#msg'){const m=$(el);m.textContent=t;m.className='msg '+k;clearTimeout(msgT);msgT=setTimeout(()=>{m.textContent='';m.className='msg'},5000)}
+
+function view(v){for(const id of ['home','pick','ed','vw'])$('#'+id).hidden=id!==v;window.scrollTo(0,0)}
+
+/* rules mirror the game */
+const cls=()=>D.classes.find(c=>c.id===S.c);
+const weapon=()=>S.w||cls().weapons[0];
+const tal=id=>D.talents[id];
+const B2={};
+const boardOf=id=>B2[id]||'';
+const spent=()=>Object.entries(S.tp).reduce((n,[id,r])=>n+(tal(id)&&!tal(id).special?r:0),0);
+const bpts=b=>Object.entries(S.tp).reduce((n,[id,r])=>n+(boardOf(id)===b&&!tal(id).special?r:0),0);
+const slotHave=i=>i===1?(S.st[0]?bpts(S.st[0]):0):spent()-(S.st[i]?bpts(S.st[i]):0);
+const slotOpen=i=>i<=0||slotHave(i)>=D.ui.star_slot_req[i];
+const specCap=b=>{const at=D.boards[b].main?D.ui.special_main:D.ui.special_sub,p=bpts(b);return at.filter(x=>p>=x).length};
+const specUsed=b=>S.sp.filter(id=>boardOf(id)===b).length;
+const ascPts=()=>D.ui.asc_lvl.filter(x=>S.l>=x).length;
+const charmOpen=i=>S.l>=D.ui.charm_slots[i];
+const holds=b=>Object.entries(S.tp).every(([id,r])=>!r||boardOf(id)!==b||tal(id).special||!tal(id).req||bpts(b)-r>=tal(id).req);
+function enforce(){
+  for(const id of Object.keys(S.tp))if(!S.st.includes(boardOf(id)))delete S.tp[id];
+  S.sp=S.sp.filter(id=>S.st.includes(boardOf(id)));
+  for(let pass=0;pass<300;pass++){let ch=false;
+    if(spent()>S.l){const id=Object.keys(S.tp).filter(x=>!tal(x).special).sort((a,b)=>tal(b).req-tal(a).req)[0];if(id){S.tp[id]--;if(!S.tp[id])delete S.tp[id];ch=true}}
+    for(const b of S.st){if(!b||holds(b))continue;const id=Object.keys(S.tp).filter(x=>boardOf(x)===b).sort((a,c)=>tal(c).req-tal(a).req)[0];if(id){S.tp[id]--;if(!S.tp[id])delete S.tp[id];ch=true}}
+    for(const b of S.st){if(b&&specUsed(b)>specCap(b)){const id=S.sp.filter(x=>boardOf(x)===b).pop();S.sp=S.sp.filter(x=>x!==id);ch=true}}
+    for(let i=1;i<4;i++){if(S.st[i]&&!slotOpen(i)){drop(S.st[i]);S.st[i]='';ch=true}}
+    if(!ch)break}
+  while(S.an.length>ascPts())S.an.pop();
+  for(let i=0;i<4;i++)if(!charmOpen(i))S.ch[i]='';
+}
+function drop(b){for(const id of Object.keys(S.tp))if(boardOf(id)===b)delete S.tp[id];S.sp=S.sp.filter(id=>boardOf(id)!==b)}
+function canAdd(id){if(RO)return false;const t=tal(id),b=boardOf(id);if(!S.st.includes(b))return false;
+  if(t.special)return !S.sp.includes(id)&&specUsed(b)<specCap(b);
+  return (S.tp[id]||0)<t.max&&bpts(b)>=t.req&&spent()<S.l}
+function canRemove(id){const t=tal(id);if(t.special)return S.sp.includes(id);if(!S.tp[id])return false;
+  const b=boardOf(id);S.tp[id]--;const ok=holds(b)&&specUsed(b)<=specCap(b)&&[1,2,3].every(i=>!S.st[i]||S.st[i]===b||slotOpen(i));S.tp[id]++;return ok}
+
+/* build code */
+async function toCode(){
+  const j=JSON.stringify(S);const cs=new CompressionStream('deflate-raw');const w=cs.writable.getWriter();w.write(new TextEncoder().encode(j));w.close();
+  const buf=new Uint8Array(await new Response(cs.readable).arrayBuffer());let s='';for(const b of buf)s+=String.fromCharCode(b);
+  return 'DK1-'+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+async function fromCode(code){
+  code=String(code).trim().replace(/^#/,'');if(!code.startsWith('DK1-'))throw new Error('bad');
+  let b=code.slice(4).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
+  const bin=Uint8Array.from(atob(b),c=>c.charCodeAt(0));const ds=new DecompressionStream('deflate-raw');const w=ds.writable.getWriter();w.write(bin);w.close();
+  return clean(JSON.parse(await new Response(ds.readable).text()));
+}
+function clean(o){
+  const c=D.classes.some(x=>x.id===o.c)?o.c:'knight';const s=blank(c);
+  s.l=Math.max(1,Math.min(D.ui.max_level,parseInt(o.l)||70));s.n=String(o.n||'').slice(0,40);
+  s.w=D.ui.wtypes.includes(o.w)?o.w:'';
+  for(let i=0;i<4;i++){const k=o.sk?.[i];if(k&&D.skills[k.id]&&D.skills[k.id].src===k.id&&D.skills[k.id].kind===KINDS[i])s.sk[i]={id:k.id,v:D.skills[k.v]?.src===k.id?k.v:k.id,s:D.supports[k.s]?k.s:''}}
+  for(let i=0;i<4;i++){const b=o.st?.[i];if(b&&D.boards[b]&&D.boards[b].main===(i===0)&&!s.st.includes(b))s.st[i]=b}
+  for(const [id,r] of Object.entries(o.tp||{}))if(D.talents[id]&&!D.talents[id].special){const v=Math.max(0,Math.min(D.talents[id].max,parseInt(r)||0));if(v)s.tp[id]=v}
+  s.sp=(o.sp||[]).filter(id=>D.talents[id]?.special);
+  if(o.a&&D.asc[o.a]&&D.asc[o.a].cls===c){s.a=o.a;s.an=(o.an||[]).filter(id=>D.asc[o.a].nodes.some(n=>n.id===id&&n.row>0))}
+  s.ch=[0,1,2,3].map(i=>D.charms.some(x=>x.id===o.ch?.[i]&&(!x.cls||x.cls===c))?o.ch[i]:'');
+  s.pet=D.pets.some(p=>p.id===o.pet)?o.pet:'';s.ps=Math.max(1,Math.min(5,parseInt(o.ps)||1));
+  for(const [k,g] of Object.entries(o.g||{}))if(D.ui.equip.includes(k)&&g&&typeof g==='object')s.g[k]={t:g.t==='k'?'k':'r',p:Array.isArray(g.p)?g.p.slice(0,4):[],s:Array.isArray(g.s)?g.s.slice(0,3):[],sg:String(g.sg||''),gm:Array.isArray(g.gm)?g.gm:[],u:Math.max(0,Math.min(12,parseInt(g.u)||0)),sh:g.sh?1:0,k:String(g.k||'')};
+  S=s;enforce();return s;
+}
+function bump(){}
+
+/* start page and class pick */
+const LS='dkplanner.builds';
+const getMine=()=>{try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return null}};
+function rMine(){const m=getMine();const box=$('#h-mine');
+  if(m===null){box.innerHTML=`<p class="note" style="margin:0">${esc(t('no_storage'))}</p>`;return}
+  box.innerHTML=m.length?m.map((b,i)=>`<div><button type="button" class="l" data-ml="${i}"><img src="art/card_${esc(D.classes.some(c=>c.id===b.c)?b.c:'knight')}.webp" alt="" width="36" height="36" style="border-radius:8px;object-fit:cover;object-position:top"><span><b>${esc(b.n||t('unnamed'))}</b><br><small class="sub">${esc(D.classes.find(c=>c.id===b.c)?.name||b.cn)} · ${esc(t('lvl',b.l))}</small></span></button><button type="button" class="btn alt" data-me="${i}" style="min-height:44px;padding:6px 14px">${esc(t('edit'))}</button><button type="button" class="x" data-md="${i}" aria-label="Delete">✕</button></div>`).join(''):`<p class="note" style="margin:0">${esc(t('nothing_saved'))}</p>`}
+function rCards(){$('#cards').innerHTML=D.classes.map(c=>`<button type="button" class="hc" data-newc="${esc(c.id)}"><img src="art/card_${esc(c.id)}.webp" alt="" loading="lazy"><span>${esc(c.name)}<small>${esc(c.weapons.map(w=>WN(w)).join(', '))}</small></span></button>`).join('')}
+
+function rHead(){$('#clsb').innerHTML=`<img src="art/card_${esc(S.c)}.webp" alt="">${esc(cls().name)}`;$('#bname').value=S.n;$('#blvl').value=S.l}
+
+/* skills */
+const baseAll=()=>Object.values(D.skills).filter(s=>s.src===s.id);
+const varsOf=id=>Object.values(D.skills).filter(s=>s.src===id);
+const fits=s=>s.wt.includes(weapon());
+const clsName=id=>D.classes.find(c=>c.id===id)?.name||id;
+function rSkills(){
+    $('#skslots').innerHTML=S.sk.map((k,i)=>{const kind=KINDS[i];const sk=k&&D.skills[k.v||k.id];const base=k&&D.skills[k.id];
+    let h=`<div class="card skslot"><h3>${KN(kind)}${i===3?' 2':''}</h3>`;
+    h+=`<button type="button" class="slotbtn${ui.sk===i?' on':''}${sk?'':' empty'}" data-sks="${i}">${icon(sk?.icon,46)}<span><b>${esc(sk?sk.name:t('choose_skill'))}</b><small>${sk?esc(ELN(sk.type))+' · '+esc(clsName(sk.cls))+' · '+esc(t('lvl',sk.lvl)):esc(t('click_pick'))}</small></span></button>`;
+    if(base){if(!fits(base))h+=`<span class="tag bad">${esc(t('needs',base.wt.map(w=>WN(w)).join(' / ')))}</span>`;
+      h+=`<div class="vars">${varsOf(base.id).map(v=>`<button type="button" title="${esc(v.name)} (${esc(ELN(v.type))})" data-skv="${i}" data-v="${esc(v.id)}" aria-pressed="${(k.v||k.id)===v.id}">${icon(v.icon,38)}</button>`).join('')}</div>`;
+      h+=`<div class="sups">${base.sups.map(sid=>{const s=D.supports[sid];return s?`<button type="button" data-sup="${i}" data-s="${esc(sid)}" aria-pressed="${k.s===sid}">${icon(s.icon,30)}<span>${esc(s.name.split(': ').pop())}</span></button>`:''}).join('')}</div>`;
+      if(sk)h+=`<p class="desc">${esc(sk.desc20)}</p><p class="sub">${esc(t('vals20'))}</p>`;
+      if(k.s&&D.supports[k.s])h+=`<p class="desc" style="color:var(--teal)">${esc(D.supports[k.s].desc)}</p>`}
+    return h+'</div>'}).join('');
+  const kind=KINDS[ui.sk],used=S.sk.map(k=>k&&k.id),q=ui.fq.toLowerCase();
+  const fwT=ui.fw===''?'':(ui.fw||weapon());
+  const list=baseAll().filter(s=>s.kind===kind&&(!fwT||s.wt.includes(fwT))&&(!ui.ft||s.props.includes(ui.ft)||s.tags.includes(ui.ft))&&(!ui.fe||varsOf(s.id).some(v=>v.type===ui.fe))&&(!ui.fc||s.cls===ui.fc)&&(!q||(s.name+' '+s.desc+' '+varsOf(s.id).map(v=>v.name).join(' ')).toLowerCase().includes(q)))
+    .sort((a,b)=>(b.cls===S.c)-(a.cls===S.c)||a.lvl-b.lvl);
+  const chip=(key,val,label)=>`<button type="button" class="chip" data-f="${key}" data-fv="${esc(val)}" aria-pressed="${String(ui[key])===String(val)}">${esc(label)}</button>`;
+  $('#skpick').innerHTML=`<h3 style="font-size:19px">${esc(KN(kind))} · ${esc(t('slot_n',ui.sk+1))}</h3>
+    <div class="fbar">
+      <label class="q">${esc(G('th_search_short'))}<input type="search" id="fq" placeholder="${esc(t('name_or_effect'))}" value="${esc(ui.fq)}"></label>
+      <label>${esc(t('weapon'))}<select data-fs="fw" class="${fwT?'on':''}"><option value="">${esc(t('all_weapons'))}</option>${D.ui.wtypes.map(w=>`<option value="${w}" ${fwT===w?'selected':''}>${esc(w===weapon()?t('yours',WN(w)):WN(w))}</option>`).join('')}</select></label>
+      <label>${esc(G('sf_elem'))}<select data-fs="fe" class="${ui.fe?'on':''}"><option value="">${esc(t('all_elements'))}</option>${Object.keys(D.ui.elem).map(e=>`<option value="${e}" ${ui.fe===e?'selected':''}>${esc(ELN(e))}</option>`).join('')}</select></label>
+      <label>${esc(G('sf_type'))}<select data-fs="ft" class="${ui.ft?'on':''}"><option value="">${esc(t('all_types'))}</option>${TYK.map(k=>`<option value="${k}" ${ui.ft===k?'selected':''}>${esc(TYN(k))}</option>`).join('')}</select></label>
+      <label>${esc(G('rank_col_cls'))}<select data-fs="fc" class="${ui.fc?'on':''}"><option value="">${esc(t('all_classes'))}</option>${D.classes.map(c=>`<option value="${c.id}" ${ui.fc===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label></div>
+    <div class="fhd" style="margin-top:8px"><span class="sub">${esc(t('n_skills',list.length))}</span>${(ui.fq||ui.fe||ui.ft||ui.fc||ui.fw!==null)?`<button type="button" class="reset" id="freset">${esc(t('reset_filters'))}</button>`:''}</div>
+    <div class="list">${list.map(s=>`<button type="button" class="item${used[ui.sk]===s.id?' on':''}" data-pk="${esc(s.id)}" ${used.includes(s.id)&&used[ui.sk]!==s.id?'disabled':''}>${icon(s.icon,46)}<span><b>${esc(s.name)}</b><p>${esc(s.desc)}</p>
+      <span class="tag">${esc(clsName(s.cls))}</span><span class="tag ${fits(s)?'':'bad'}">${esc(s.wt.map(w=>WN(w)).join(', '))}</span>${s.props.filter(x=>TYK.includes(x)).map(x=>`<span class="tag">${esc(TYN(x))}</span>`).join('')}<span class="tag">${esc(t('lvl',s.lvl))}</span>${s.cd?`<span class="tag">${esc(t('cd',nf(s.cd/1000)))}</span>`:''}
+      <span style="display:flex;gap:4px;margin-top:6px">${varsOf(s.id).map(v=>icon(v.icon,26)).join('')}</span></span></button>`).join('')||`<p class="sub">${esc(t('no_match'))}</p>`}</div>`;
+}
+
+/* talent boards in the game look */
+function starOf(b){return D.stars.find(s=>s.id===D.boards[b].star)}
+function rTalents(){
+  $('#n-tal').textContent=`${spent()}/${S.l}`;
+  $('#stars').innerHTML=S.st.map((b,i)=>{const open=slotOpen(i),bd=b&&D.boards[b],st=bd&&starOf(b);
+    return `<button type="button" class="slotbtn${ui.board===i?' on':''}${open?'':' lock'}" data-slot="${i}">${st?`<span class="orb" style="background:#${st.col};--c:#${st.col}"></span>`:'<span class="orb" style="background:#0c1018;border-color:#3a3f4d"></span>'}<span><b>${esc(bd?bd.name:(i===0?t('main_star'):t('side_board',i)))}</b><small>${esc(bd?t('n_points',bpts(b)):(open?t('empty_choose'):t('opens_pts',D.ui.star_slot_req[i])))}</small></span></button>`}).join('');
+  const i=ui.board,b=S.st[i];let h='';
+  if(!slotOpen(i)){h+=`<div class="card"><p class="hint" style="margin:0">${esc(t(i===1?'slot_main':'slot_other',D.ui.star_slot_req[i]))}</p></div>`}
+  else if(!b){const opts=Object.values(D.boards).filter(x=>x.main===(i===0));
+    h+=`<p class="hint">${esc(t(i===0?'pick_main':'pick_side',i+1))}</p><div class="stars">${opts.map(o=>{const st=starOf(o.id);const taken=S.st.includes(o.id);
+      return `<button type="button" class="slotbtn" data-pb="${esc(o.id)}" ${taken?'disabled style="opacity:.4"':''}><span class="orb" style="background:#${st.col};--c:#${st.col}"></span><span><b style="color:#${st.col}">${esc(o.name)}</b><small>${esc(st.line)}</small></span></button>`}).join('')}</div>`}
+  else{h+=`<div class="row" style="margin-bottom:10px"><button type="button" class="btn alt minus" id="minus" aria-pressed="${ui.minus}">${esc(t(ui.minus?'removing':'remove_mode'))}</button><span class="sub">${esc(t('remove_hint'))}</span></div>`+treeHTML(b,i)}
+  $('#boardwrap').innerHTML=h;
+}
+function treeHTML(b,i){const bd=D.boards[b],st=starOf(b),c='#'+st.col;const pts=bpts(b);let h='';
+    h+=`<div class="tree" style="--c:${c};background-image:url(art/tbg_${esc(S.c)}.webp)"><div class="thead"><h3 style="color:${c}">${esc(bd.name)}</h3><span class="sub">${esc(st.line)} · ${esc(t('points_here',pts))}</span>${RO?'':`<button type="button" class="btn alt" data-clear="${i}" style="min-height:40px">${esc(t('change_board'))}</button>`}</div>`;
+    const first=bd.rows[0],last=bd.rows[bd.rows.length-1];
+    for(const r of bd.rows){const ns=bd.nodes.filter(n=>tal(n).req===r).sort((a,x)=>tal(a).x-tal(x).x);const open=pts>=r;
+      h+=`<div class="trow"><span class="spine${open?' lit':''}" style="${r===first?'top:31px;':''}${r===last?'bottom:auto;height:31px;':''}"></span><span class="hline${open?' lit':''}"></span><div class="gate${open?' open':''}" title="${esc(t('needs_pts',r))}">${r}</div>${[0,1,2].map(k=>ns[k]?tnode(ns[k]):'<div></div>').join('')}</div>`}
+    const at=bd.main?D.ui.special_main:D.ui.special_sub;const ks=RO?bd.specials.filter(x=>S.sp.includes(x)):bd.specials;
+    if(RO)h+=ks.length?`<p class="sub" style="text-align:center;margin:12px 0 0">${esc(G('star_specials'))}</p><div class="keys">${ks.map(kcard).join('')}</div>`:'';
+    else h+=`<p class="sub" style="text-align:center;margin:12px 0 0">${esc(G('star_specials'))} ${esc(t('ks_info',specUsed(b),specCap(b),at.join(' / ')))}</p><div class="keys">${ks.map(kcard).join('')}</div>`;
+    return h+'</div>'}
+function tnode(id){const t=tal(id),r=t.special?(S.sp.includes(id)?1:0):(S.tp[id]||0);const can=canAdd(id);
+  return `<button type="button" class="tn${t.special?' cap':''}${r?' has':''}${r>=t.max?' full':''}${!r&&!can?' no':''}" data-n="${esc(id)}" aria-label="${esc(t.name)} ${r}/${t.max}"><span class="ring">${icon(t.icon,t.special?50:48)}<span class="rk">${t.special?(r?'✓':'◆'):r+'/'+t.max}</span></span><span class="nm">${esc(t.name)}</span></button>`}
+
+function kcard(id){const t=tal(id),on=S.sp.includes(id),can=canAdd(id);
+  return `<button type="button" class="kc${on?' has':''}${!on&&!can?' no':''}" data-n="${esc(id)}" aria-pressed="${on}"><span class="gem"></span><span><b>${esc(t.name)}</b><p>${esc(t.ranks[0])}</p></span></button>`}
+
+/* ascendancy in the same look */
+function ascRow(id){return D.asc[S.a].nodes.find(n=>n.id===id)?.row??-1}
+function ascCan(id){if(RO)return false;const r=ascRow(id);if(r<1||S.an.includes(id)||S.an.length>=ascPts())return false;
+  if(r>1&&!S.an.some(x=>ascRow(x)===r-1))return false;if(r===D.ui.asc_rows&&S.an.some(x=>ascRow(x)===r))return false;return true}
+function ascDrop(id){S.an=S.an.filter(x=>x!==id);let ch=true;while(ch){ch=false;for(const x of S.an){const r=ascRow(x);if(r>1&&!S.an.some(y=>ascRow(y)===r-1)){S.an=S.an.filter(y=>y!==x);ch=true}}}}
+function ascNode(n,base){if(!n)return '<div></div>';const on=base||S.an.includes(n.id),can=!base&&ascCan(n.id);
+  return `<button type="button" class="tn${on?' has full':''}${!on&&!can?' no':''}" data-an="${esc(n.id)}" ${base?'data-base="1"':''}><span class="ring">${icon(n.icon,48)}<span class="rk">${base?'★':(on?'✓':'')}</span></span><span class="nm">${esc(n.name)}</span></button>`}
+function rAsc(){
+  $('#n-asc').textContent=`${S.an.length}/${ascPts()}`;
+  const list=cls().asc.map(a=>D.asc[a]).filter(Boolean);
+  $('#asclist').innerHTML=list.map(a=>`<button type="button" class="slotbtn${S.a===a.id?' on':''}" data-asc="${esc(a.id)}" aria-pressed="${S.a===a.id}" style="${S.a===a.id?'border-color:#'+esc(a.col):''}">${icon(a.icon,46)}<span><b style="color:#${esc(a.col)}">${esc(a.name)}</b><small>${esc(a.desc)}</small></span></button>`).join('');
+  if(!S.a){$('#ascboard').innerHTML=`<p class="hint">${esc(t('pick_three'))}</p>`;return}
+  $('#ascboard').innerHTML=ascTree();
+}
+
+function ascTree(){
+  const a=D.asc[S.a],c='#'+a.col;let h=`<div class="tree" style="--c:${c};background-image:url(art/tbg_${esc(S.c)}.webp)"><div class="thead"><h3 style="color:${c}">${esc(a.name)}</h3><span class="sub">${esc(t('pts_used',S.an.length,ascPts()))}</span></div>`;
+  const maxR=Math.max(...a.nodes.map(n=>n.row));
+  for(let r=0;r<=maxR;r++){const ns=a.nodes.filter(n=>n.row===r).sort((x,y)=>x.col-y.col);const open=r<=1||S.an.some(x=>ascRow(x)===r-1);
+    h+=`<div class="trow"><span class="spine lit" style="${r===0?'top:31px;':''}${r===maxR?'bottom:auto;height:31px;':''}"></span>${ns.length>1?`<span class="hline${open?' lit':''}"></span>`:''}<div class="gate open">${r===0?'★':r}</div>`;
+    if(ns.length===1)h+=`<div></div>${ascNode(ns[0],r===0)}<div></div>`;else h+=`${ascNode(ns[0])}${ns.length>2?ascNode(ns[1]):'<div></div>'}${ascNode(ns[ns.length-1])}`;
+    h+='</div>'}
+  return h+'</div>'}
+
+/* gear */
+const gslot=k=>k==='ring2'?'ring':k;
+const gi=k=>S.g[k]||(S.g[k]={t:'r',p:[],s:[],sg:'',gm:[],u:0,sh:0,k:''});
+const statName=k=>k==='main'?D.ui.attr[cls().primary]:(D.stats[k]?.name||k);
+const allowed=k=>!D.stats[k]||!D.stats[k].cls||!D.stats[k].cls.length||D.stats[k].cls.includes(S.c);
+function rawVal(key,t,spread){const V=D.vals,st=V.stats[key];if(!st)return 0;let il=S.l*V.ilpl;if(st[2])il=Math.min(il,V.cap_il);
+  const num=st[0]*il*(100+V.rarbonus[V.rare])*spread;return st[1]==='bp'?Math.max(1,Math.round(num/1e9))*100:Math.max(1,Math.round(num/1e11))}
+const fmtV=(key,v)=>key.endsWith('_bp')||key==='edmg'?String(v/100):String(v);
+function valRange(key,t){const [lo,hi]=D.vals.bands[t];const a=fmtV(key,rawVal(key,t,lo)),b=fmtV(key,rawVal(key,t,hi));return a===b?a:a+'–'+b}
+function statKey(a){return a[0]==='main'?cls().primary:(a[0]==='edmg'?'dmg_'+(a[2]||cls().dmg[0])+'_bp':a[0])}
+function affLine(a){const k=statKey(a);const tp=D.tpl[k]||D.tpl[a[0]]||(statName(a[0])+' #');return tp.replace('#',valRange(a[0],a[1]))}
+function wdmgRange(){const V=D.vals,il=S.l*V.ilpl,f=sp=>Math.max(1,Math.round((2*il+V.wflat*10)*(100+V.rarbonus[V.rare])*sp/(10000*100)));return f(V.vmin)+'–'+f(V.vmax)}
+function pic(k){const base=gslot(k);if(base==='weapon')return `art/items/w_${weapon()}.webp`;const m=D.gear_icons[base]||{};return `art/items/g_${m[S.c]||m.any||Object.values(m)[0]}.webp`}
+const gset=g=>!!g&&(g.t==='k'?!!g.k:!!(g.p.length||g.s.length||g.sg||g.u||g.gm.some(Boolean)||g.sh));
+function gname(k){const g=S.g[k];const sl=D.ui.slot_names[k]+(k==='ring2'?' 2':'');if(g&&g.t==='k'){const ko=D.kon.find(x=>x.id===g.k);return ko?ko.name:G('wd_kon')}
+  return t('item_name',(g&&g.sh?G('shiny')+' ':'')+G('rar_rare'),k==='weapon'?WN(weapon()):sl)+(g&&g.u?' +'+g.u:'')}
+function gcol(k){const g=S.g[k];return g&&g.t==='k'?'var(--kon)':(g&&g.sh?'var(--t0)':'var(--r2)')}
+function gcard(k,attr){const g=S.g[k],set=gset(g);const ko=g&&g.t==='k'&&D.kon.find(x=>x.id===g.k);const sg=g&&D.sigils.find(x=>x.id===g.sg);
+    const line=!set?esc(t('not_planned')):(ko?esc(ko.desc).slice(0,90):`${esc(t('n_values',g.p.length+g.s.length))}${sg?' · '+esc(sg.name):''}`);
+    return `<button type="button" class="gc ${set?'set':'unset'}" ${attr}="${esc(k)}" style="--rc:${gcol(k)}"><span class="pic">${ko?icon(ko.icon,56):`<img src="${pic(k)}" alt="">`}</span><span><span class="sl">${esc(D.ui.slot_names[k])}${k==='ring2'?' 2':''}</span><b style="color:${set?gcol(k):'var(--ink)'}">${esc(set?gname(k):(k==='weapon'?WN(weapon()):t('empty')))}</b><small>${line}</small></span></button>`}
+function rGear(){
+  $('#gear').innerHTML=D.ui.equip.map(k=>gcard(k,'data-gs')).join('');
+  if($('#gdlg').open)rDlg();
+}
+function itemCard(k){const g=gi(k);const ko=g.t==='k'&&D.kon.find(x=>x.id===g.k);const sg=D.sigils.find(x=>x.id===g.sg&&x.slot===gslot(k));
+  let h=`<div class="top"><span class="pic">${ko?icon(ko.icon,74):`<img src="${pic(k)}" alt="">`}</span><div><h4>${esc(gname(k))}</h4><div class="kind">${esc(g.t==='k'?G('wd_kon'):(g.sh?G('shiny')+' '+G('rar_rare'):G('rar_rare')))} · ${esc(D.ui.slot_names[k])}</div></div></div><hr>`;
+  if(g.t==='k'){h+=ko?`<p class="desc" style="margin:0">${esc(ko.desc)}</p>`:`<p class="sub" style="margin:0">${esc(t('pick_kon'))}</p>`;return h}
+  if(k==='weapon')h+=`<div class="ln"><span>${esc((D.tpl.wdmg||'Weapon Damage: #').replace('#',wdmgRange()))}</span></div>`;
+  const lines=(arr,sec)=>arr.map(a=>`<div class="ln${sec?' sec':''}"><span>${esc(affLine(a))}</span><span class="tb${a[1]===0?' t0':''}">T${a[1]}</span></div>`).join('');
+  h+=lines(g.p,false);if(g.s.length)h+=(g.p.length?'<hr>':'')+lines(g.s,true);
+  if(!g.p.length&&!g.s.length)h+=`<p class="sub" style="margin:0">${esc(t('no_values'))}</p>`;
+  const gems=g.gm.map(id=>D.gems.find(x=>x.id===id)).filter(Boolean);const grp=gslot(k)==='weapon'?'weapon':(['ring','necklace'].includes(gslot(k))?'acc':'armor');
+  if(gems.length)h+='<hr>'+gems.map(x=>`<div class="ln" style="color:var(--teal)"><span>${icon(x.icon,20,'vertical-align:-4px;margin-right:6px')}${esc(x[grp]||'')}</span></div>`).join('');
+  if(sg)h+=`<div class="sg"><b style="color:${sg.id.startsWith('pk_')?'var(--kon)':rc(sg.tier)}">${icon(sg.icon,22,'vertical-align:-5px;margin-right:6px')}${esc(sg.name)}</b><span class="desc" style="font-size:14px">${esc(sg.desc)}</span></div>`;
+  return h+`<div class="ft">${esc(t('val_note',S.l*D.vals.ilpl,S.l))}</div>`}
+function rDlg(){const k=ui.gs,base=gslot(k),pool=D.gear[base],g=gi(k);
+  $('#gdlg-t').textContent=D.ui.slot_names[k]+(k==='ring2'?' 2':'');
+  $('#itc').style.setProperty('--rc',gcol(k));$('#itc').innerHTML=itemCard(k);
+  let h=`<div><h5>${esc(t('item_type'))}</h5><div class="seg" role="group" aria-label="${esc(t('item_type'))}">${[['r',G('rar_rare')],['s',G('shiny')+' '+G('rar_rare')],['k',G('wd_kon')]].map(([v,n])=>`<button type="button" data-gt="${v}" aria-pressed="${(g.t==='k'?'k':(g.sh?'s':'r'))===v}">${esc(n)}</button>`).join('')}</div></div>`;
+  if(k==='weapon')h+=`<div><h5>${esc(t('weapon_type'))}</h5><div class="chips">${D.ui.wtypes.map(w=>`<button type="button" class="chip" data-w="${w}" aria-pressed="${weapon()===w}">${esc(WN(w))}</button>`).join('')}</div><p class="sub" style="margin:6px 0 0">${esc(t('fit_weapon'))}</p></div>`;
+  if(g.t==='k'){h+=`<div><h5>${esc(G('wd_kon'))}</h5><div class="list">${D.kon.filter(x=>x.slot===base).map(x=>`<button type="button" class="item${g.k===x.id?' on':''}" data-kon="${esc(x.id)}">${icon(x.icon,44)}<span><b style="color:var(--kon)">${esc(x.name)}</b><p>${esc(x.desc)}</p></span></button>`).join('')||`<p class="sub">${esc(t('no_kon'))}</p>`}</div></div>`}
+  else{const tiers=g.sh?[0,1,2,3,4,5]:[1,2,3,4,5];
+    const affH=(grp,arr,max,lbl)=>{const keys=pool[grp].filter(allowed).filter(x=>!arr.some(a=>a[0]===x)||x==='edmg');
+      let s=`<div><h5>${esc(lbl)} ${arr.length}/${max}</h5>`;
+      arr.forEach((a,i)=>{s+=`<div class="aff"><span>${a[0]==='edmg'?`<select data-et="${grp}:${i}" aria-label="${esc(t('elem_dmg'))}">${cls().dmg.map(ty=>`<option value="${esc(ty)}" ${a[2]===ty?'selected':''}>${esc(D.ui.dmgtype[ty])}</option>`).join('')}</select>`:esc(statName(a[0]))}</span>
+        <div class="seg" role="group" aria-label="Tier">${tiers.map(ti=>`<button type="button" class="${ti===0?'t0':''}" data-tier="${grp}:${i}:${ti}" aria-pressed="${a[1]===ti}">T${ti}</button>`).join('')}</div><button type="button" class="x" data-rm="${grp}:${i}" aria-label="${esc(t('remove_x',statName(a[0])))}">✕</button></div>`});
+      if(arr.length<max)s+=`<div class="row" style="margin-top:6px"><select data-add="${grp}" aria-label="${esc(lbl)}"><option value="">${esc(t('add_value'))}</option>${keys.map(x=>`<option value="${esc(x)}">${esc(x==='edmg'?t('elem_dmg'):statName(x))}</option>`).join('')}</select></div>`;
+      return s+'</div>'};
+    h+=affH('primary',g.p,D.ui.prefix_max,G('tip_primary'))+affH('secondary',g.s,D.ui.suffix_max,G('tip_secondary'));
+    if(g.sh)h+=`<p class="sub" style="margin:0">${esc(t('shiny_max'))}</p>`;
+    const nso=D.ui.sockets[base]||0;
+    h+=`<div><h5>${esc(G('cr_tab_up'))}</h5><select id="gup" aria-label="${esc(G('cr_tab_up'))}">${Array.from({length:13},(_,i)=>`<option value="${i}" ${g.u===i?'selected':''}>+${i}</option>`).join('')}</select></div>`;
+    if(nso){const grp=base==='weapon'?'weapon':(['ring','necklace'].includes(base)?'acc':'armor');
+      h+=`<div><h5>${esc(G('tab_gem'))}</h5><div class="gemrow">${Array.from({length:nso},(_,i)=>`<select data-gem="${i}" aria-label="${esc(G('tab_gem'))} ${i+1}"><option value="">${esc(t('empty_socket'))}</option>${D.gems.map(x=>`<option value="${esc(x.id)}" ${g.gm[i]===x.id?'selected':''}>${esc(x.name||x.type)} · ${esc(x[grp]||'')}</option>`).join('')}</select>`).join('')}</div></div>`}
+    const cur=D.sigils.find(x=>x.id===g.sg&&x.slot===base);
+    h+=`<div><h5>${esc(G('slot_sigil'))}</h5>${cur?`<button type="button" class="btn alt" data-sig="" style="min-height:40px;margin-bottom:8px">${esc(t('remove_x',cur.name))}</button>`:''}<input type="search" id="sgq" placeholder="${esc(t('search_slot'))}" value="${esc(ui.sq)}"><div class="list" id="sglist">${sigList()}</div></div>`}
+  $('#ged').innerHTML=h;
+}
+function sigList(){const q=ui.sq.toLowerCase(),g=gi(ui.gs);
+  return D.sigils.filter(x=>x.slot===gslot(ui.gs)&&(!q||(x.name+' '+x.desc).toLowerCase().includes(q))).sort((a,b)=>b.tier-a.tier||a.name.localeCompare(b.name))
+  .map(x=>`<button type="button" class="item${g.sg===x.id?' on':''}" data-sig="${esc(x.id)}">${icon(x.icon,40)}<span><b style="color:${x.id.startsWith('pk_')?'var(--kon)':rc(x.tier)}">${esc(x.name)}</b><p>${esc(x.desc)}</p><span class="tag">${esc(x.id.startsWith('pk_')?G('rar_kon'):TIERN(x.tier))}</span></span></button>`).join('')}
+function openDlg(k){ui.gs=k;ui.sq='';rDlg();const d=$('#gdlg');d.classList.toggle('ro',RO);$('#gdone').textContent=RO?G('ban_close'):G('loot_keep_done');if(!d.open)d.showModal();d.querySelector('.dbody').scrollTop=0}
+/* charms and pet */
+function rCharms(){
+  $('#charms').innerHTML=S.ch.map((id,i)=>{const c=D.charms.find(x=>x.id===id);const open=charmOpen(i);
+    return `<button type="button" class="slotbtn${ui.cp==='charm'&&ui.cs===i?' on':''}${c?'':' empty'}" data-cs="${i}" ${open?'':'style="opacity:.45"'}>${icon(c?.icon,40)}<span><b style="color:${c?rc(c.rar):'inherit'}">${esc(c?c.name:G('wd_charm')+' '+(i+1))}</b><small>${esc(open?(c?c.desc:t('click_choose')):t('opens_lvl',D.ui.charm_slots[i]))}</small></span></button>`}).join('');
+  const p=D.pets.find(x=>x.id===S.pet);
+  $('#petslot').innerHTML=`<button type="button" class="slotbtn${ui.cp==='pet'?' on':''}${p?'':' empty'}" data-pets="1">${icon(p?.icon,40)}<span><b style="color:${p?rc(p.rar):'inherit'}">${esc(p?p.name:t('choose_pet'))}</b><small>${esc(p?p.stars[S.ps-1]:t('click_choose'))}</small></span></button>
+    ${p?`<div class="card"><p class="sub" style="margin:0 0 6px">${esc(t('stars'))}</p><div class="seg" role="group" aria-label="${esc(t('stars'))}">${[1,2,3,4,5].map(n=>`<button type="button" data-ps="${n}" aria-pressed="${S.ps===n}">${n}★</button>`).join('')}</div></div>`:''}`;
+  const q=ui.cq.toLowerCase();let h='';
+  if(ui.cp==='pet'){h=`<h3 style="font-size:19px">${esc(G('nav_minion'))}</h3><div class="fbox"><input type="search" id="cq" placeholder="${esc(G('th_search_short'))}" value="${esc(ui.cq)}"></div><div class="list">${D.pets.filter(x=>!q||(x.name+x.stars[0]+x.trick).toLowerCase().includes(q)).map(x=>`<button type="button" class="item${S.pet===x.id?' on':''}" data-pet="${esc(x.id)}">${icon(x.icon,46)}<span><b style="color:${rc(x.rar)}">${esc(x.name)}</b><p>${esc(x.stars[S.ps-1])}</p><span class="tag">${esc(x.trick)}</span></span></button>`).join('')}</div>`}
+  else{const used=S.ch.filter(Boolean);const list=D.charms.filter(x=>(!x.cls||x.cls===S.c)&&(ui.cr<0||x.rar===ui.cr)&&(!q||(x.name+' '+x.desc).toLowerCase().includes(q)));
+    h=`<h3 style="font-size:19px">${esc(G('stash_charms'))} · ${esc(t('for_slot',ui.cs+1))}</h3><div class="fbox"><input type="search" id="cq" placeholder="${esc(G('th_search_short'))}" value="${esc(ui.cq)}"><div class="chips">${[[-1,t('all')],[2,TIERN(2)],[3,TIERN(3)],[4,TIERN(4)],[5,TIERN(5)]].map(([v,n])=>`<button type="button" class="chip" data-cr="${v}" aria-pressed="${ui.cr===v}">${esc(n)}</button>`).join('')}</div></div>
+      <div class="list">${list.map(x=>`<button type="button" class="item${S.ch[ui.cs]===x.id?' on':''}" data-charm="${esc(x.id)}" ${used.includes(x.id)&&S.ch[ui.cs]!==x.id?'disabled':''}>${icon(x.icon,46)}<span><b style="color:${rc(x.rar)}">${esc(x.name)}</b><p>${esc(x.desc)}</p>${x.cls?`<span class="tag">${esc(t('cls_only',cls().name))}</span>`:''}</span></button>`).join('')}</div>`}
+  $('#cpick').innerHTML=h;
+}
+
+/* summary */
+function rSum(){
+  $('#sumimg').src=`art/card_${S.c}.webp`;$('#sumtitle').textContent=S.n||t('my_cls',cls().name);
+  const sk=S.sk.map(k=>k&&D.skills[k.v||k.id]).filter(Boolean);const boards=S.st.filter(Boolean).map(b=>D.boards[b].name);
+  const no=t('none');const rows=[[G('rank_col_cls'),cls().name],[G('prof_lvl'),S.l],[t('weapon'),WN(weapon())],[G('nav_abil'),sk.length?sk.map(s=>s.name).join(', '):no],[t('talent_points'),`${spent()} / ${S.l}`],[t('boards'),boards.join(', ')||no],
+    [G('star_hero'),S.a?D.asc[S.a].name+` (${S.an.length}/${ascPts()})`:no],[t('gear_planned'),`${D.ui.equip.filter(k=>gset(S.g[k])).length} / ${D.ui.equip.length}`],[G('stash_charms'),S.ch.filter(Boolean).length+' / 4'],[G('nav_minion'),S.pet?D.pets.find(p=>p.id===S.pet).name+' '+S.ps+'★':no],[t('game_version'),D.build]];
+  $('#sum').innerHTML=rows.map(([a,b])=>`<div><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join('');
+}
+
+function render(){enforce();rHead();rSkills();rTalents();rAsc();rGear();rCharms();rSum();bump()}
+function tab(t){ui.tab=t;for(const b of document.querySelectorAll('#tabs button')){const on=b.dataset.p===t;b.setAttribute('aria-selected',on);$('#p-'+b.dataset.p).hidden=!on}}
+function openBuild(){RO=false;ui={...ui,sk:0,board:0,gs:'weapon',cp:'charm',cs:0,cq:'',sq:'',fq:'',fe:'',fc:'',ft:'',fw:null,minus:false};render();tab('skills');view('ed')}
+
+/* viewer */
+let VCODE='',vboard=0;
+function rViewer(){const c=cls();
+  $('#vbg').style.backgroundImage=`url(art/tbg_${S.c}.webp)`;$('#vimg').src=`art/card_${S.c}.webp`;
+  $('#vname').textContent=S.n||t('cls_build',c.name);
+  $('#vmeta').textContent=t('meta',S.l,c.name,WN(weapon()));
+  const pills=[];if(S.a){const a=D.asc[S.a];pills.push(`<span class="pill">${icon(a.icon,24)}<span style="color:#${esc(a.col)}">${esc(a.name)}</span></span>`)}
+  for(const b of S.st.filter(Boolean)){const st=starOf(b);pills.push(`<span class="pill"><span class="dot" style="background:#${st.col}"></span>${esc(D.boards[b].name)} ${bpts(b)}</span>`)}
+  $('#vpills').innerHTML=pills.join('');
+  $('#vskills').innerHTML=S.sk.map((k,i)=>{const sk=k&&D.skills[k.v||k.id];const sp=k&&D.supports[k.s];
+    if(!sk)return `<div class="card"><span class="kind">${esc(KN(KINDS[i]))}</span><p class="empty-note">${esc(t('nothing'))}</p></div>`;
+    return `<div class="card"><div class="hd">${icon(sk.icon,56)}<div><span class="kind">${esc(KN(KINDS[i]))} · ${esc(ELN(sk.type))}</span><b style="display:block">${esc(sk.name)}</b></div></div>${sp?`<span class="sup">${icon(sp.icon,26)}${esc(sp.name.split(': ').pop())}</span>`:''}<p class="desc" style="margin:0">${esc(sk.desc20)}</p>${sp?`<p class="desc" style="margin:0;color:var(--teal)">${esc(sp.desc)}</p>`:''}</div>`}).join('');
+  $('#vtalpts').textContent=t('of_points',spent(),S.l);
+  const bs=S.st.map((b,i)=>[b,i]).filter(x=>x[0]);if(!bs.some(x=>x[1]===vboard))vboard=bs.length?bs[0][1]:0;
+  $('#vtabs').innerHTML=bs.length>1?bs.map(([b,i])=>{const st=starOf(b);return `<button type="button" data-vb="${i}" aria-pressed="${vboard===i}" style="--c:#${st.col}"><span class="dot" style="background:#${st.col}"></span>${esc(D.boards[b].name)} · ${bpts(b)}</button>`}).join(''):'';
+  const none=`<p class="empty-note">${esc(t('nothing'))}</p>`;
+  $('#vtree').innerHTML=bs.length?treeHTML(S.st[vboard],vboard):none;
+  $('#vascpts').textContent=S.a?t('of_points',S.an.length,ascPts()):'';
+  $('#vasc').innerHTML=S.a?ascTree():none;
+  const gk=D.ui.equip.filter(k=>gset(S.g[k]));
+  $('#vgear').innerHTML=gk.length?gk.map(k=>gcard(k,'data-vg')).join(''):none;
+  const ch=S.ch.map(id=>D.charms.find(x=>x.id===id)).filter(Boolean);const p=D.pets.find(x=>x.id===S.pet);
+  $('#vch').innerHTML=ch.map(x=>`<div class="card">${icon(x.icon,52)}<div><b style="color:${rc(x.rar)}">${esc(x.name)}</b><p>${esc(x.desc)}</p></div></div>`).join('')+(p?`<div class="card">${icon(p.icon,52)}<div><b style="color:${rc(p.rar)}">${esc(p.name)} ${S.ps}★</b><p>${esc(p.stars[S.ps-1])}</p><span class="tag">${esc(p.trick)}</span></div></div>`:'')||none;
+}
+async function openViewer(code){S=null;await fromCode(code);RO=true;VCODE=code.trim();vboard=0;rViewer();view('vw')}
+
+/* tooltip */
+const tip=$('#tip');
+document.addEventListener('pointermove',e=>{const n=e.target.closest?.('.tn[data-n],[data-an]');if(!n||e.pointerType==='touch'){tip.hidden=true;return}
+  let h='';
+  if(n.dataset.n){const tl=tal(n.dataset.n);const r=tl.special?(S.sp.includes(tl.id)?1:0):(S.tp[tl.id]||0);
+    h=`<b>${esc(tl.name)}</b> <span class="sub">${tl.special?esc(G('star_specials')):r+'/'+tl.max}${tl.req?' · '+esc(t('needs_pts',tl.req)):''}</span><p style="margin:6px 0 0">${esc(tl.ranks[Math.max(0,r-1)])}</p>`;
+    if(!tl.special&&r<tl.max&&r>0)h+=`<p class="nx" style="margin:6px 0 0">${esc(t('next',tl.ranks[r]))}</p>`}
+  else{const nd=D.asc[S.a]?.nodes.find(x=>x.id===n.dataset.an);if(!nd){tip.hidden=true;return}h=`<b>${esc(nd.name)}</b><p style="margin:6px 0 0">${esc(nd.desc)}</p>`}
+  tip.innerHTML=h;tip.hidden=false;const rr=tip.getBoundingClientRect();let x=e.clientX+16,y=e.clientY+16;if(x+rr.width>innerWidth-8)x=e.clientX-rr.width-16;if(y+rr.height>innerHeight-8)y=innerHeight-rr.height-8;tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,y)+'px'});
+
+/* clicks */
+function talClick(id,remove){const tl=tal(id);
+  if(remove){if(canRemove(id)){if(tl.special)S.sp=S.sp.filter(x=>x!==id);else{S.tp[id]--;if(!S.tp[id])delete S.tp[id]}render()}else if(S.tp[id])msg(t('err_need'),'err');return}
+  if(canAdd(id)){if(tl.special)S.sp.push(id);else S.tp[id]=(S.tp[id]||0)+1;render()}
+  else if(tl.special&&S.sp.includes(id)){S.sp=S.sp.filter(x=>x!==id);render()}
+  else if((S.tp[id]||0)>=tl.max)msg(t('maxed'),'');
+  else if(spent()>=S.l)msg(t('no_points'),'err');
+  else if(tl.special)msg(G('star_specials')+': '+t('opens_pts',(D.boards[boardOf(id)].main?D.ui.special_main:D.ui.special_sub).join(' / ')),'err');
+  else msg(t('needs_first',tl.req),'err')}
+document.addEventListener('click',async e=>{const el=e.target.closest('button');if(!el)return;const d=el.dataset;
+  if(el.id==='h-load'){$('#h-loadbox').hidden=!$('#h-loadbox').hidden;$('#h-savedbox').hidden=true;$('#h-code').focus();return}
+  if(el.id==='h-saved'){$('#h-savedbox').hidden=!$('#h-savedbox').hidden;$('#h-loadbox').hidden=true;rMine();return}
+  if(el.id==='h-new'||el.id==='newb'){curIdx=null;S=null;view('pick');return}
+  if(el.id==='clsb'){view('pick');return}
+  if(el.id==='pk-back'){view(S&&!RO?'ed':'home');return}
+  
+  if(el.id==='h-go'){try{await openViewer($('#h-code').value)}catch(err){msg(t('bad_code'),'err','#h-msg')}return}
+  if(el.id==='freset'){Object.assign(ui,{fq:'',fe:'',ft:'',fc:'',fw:null});rSkills();return}
+  if(el.id==='gdone'){$('#gdlg').close();return}
+  if(el.id==='minus'){ui.minus=!ui.minus;rTalents();return}
+  if(d.newc){const l=S&&!RO?S.l:70;if(!(S&&!RO))curIdx=null;S=blank(d.newc);S.l=l;openBuild();msg(t('new_cls',cls().name),'ok');return}
+  if(d.p){tab(d.p);return}
+  if(d.w){S.w=d.w;render();return}
+  if(d.sks!=null){ui.sk=+d.sks;rSkills();return}
+  if(d.pk){const s=D.skills[d.pk];S.sk[ui.sk]={id:s.id,v:s.id,s:''};if(ui.sk<3&&!S.sk[ui.sk+1])ui.sk++;render();return}
+  if(d.skv!=null){S.sk[+d.skv].v=d.v;render();return}
+  if(d.sup!=null){const k=S.sk[+d.sup];k.s=k.s===d.s?'':d.s;render();return}
+    if(d.slot!=null){ui.board=+d.slot;rTalents();return}
+  if(d.pb){S.st[ui.board]=d.pb;render();return}
+  if(d.clear!=null){const i=+d.clear;drop(S.st[i]);S.st[i]='';render();return}
+  if(d.vb!=null){vboard=+d.vb;rViewer();return}
+  if(d.vg){openDlg(d.vg);return}
+  if(d.home){view('home');rMine();return}
+  if(RO&&(d.n||d.an))return;
+  if(d.n){talClick(d.n,e.shiftKey||ui.minus);return}
+  if(d.asc){if(S.a!==d.asc){S.a=d.asc;S.an=[]}render();return}
+  if(d.an){if(d.base)return;if(S.an.includes(d.an))ascDrop(d.an);else if(ascCan(d.an))S.an.push(d.an);else msg(S.an.length>=ascPts()?t('no_asc_pts'):t('asc_row'),'err');render();return}
+  if(d.gs){openDlg(d.gs);return}
+  if(d.gt){const g=gi(ui.gs);if(d.gt==='k')g.t='k';else{g.t='r';g.sh=d.gt==='s'?1:0;if(!g.sh)[...g.p,...g.s].forEach(a=>{if(a[1]===0)a[1]=1})}render();return}
+  if(d.kon){const g=gi(ui.gs);g.k=g.k===d.kon?'':d.kon;render();return}
+  if(d.tier){const [grp,i,t]=d.tier.split(':');const g=gi(ui.gs);const arr=grp==='primary'?g.p:g.s;
+    if(+t===0&&[...g.p,...g.s].filter(a=>a[1]===0).length>=4&&arr[+i][1]!==0){msg(t('shiny_max_err'),'err');return}arr[+i][1]=+t;render();return}
+  if(d.rm){const [grp,i]=d.rm.split(':');const g=gi(ui.gs);(grp==='primary'?g.p:g.s).splice(+i,1);render();return}
+  if(d.sig!=null&&el.closest('#gdlg')){const g=gi(ui.gs);g.sg=g.sg===d.sig?'':d.sig;render();return}
+  if(d.cs!=null){if(!charmOpen(+d.cs)){msg(t('slot_lvl',D.ui.charm_slots[+d.cs]),'err');return}ui.cp='charm';ui.cs=+d.cs;rCharms();return}
+  if(d.pets){ui.cp='pet';rCharms();return}
+  if(d.cr!=null){ui.cr=+d.cr;rCharms();return}
+  if(d.charm){const i=ui.cs;S.ch[i]=S.ch[i]===d.charm?'':d.charm;const nx=[0,1,2,3].find(j=>charmOpen(j)&&!S.ch[j]);if(nx!=null&&S.ch[i])ui.cs=nx;render();return}
+  if(d.pet){S.pet=S.pet===d.pet?'':d.pet;render();return}
+  if(d.ps){S.ps=+d.ps;render();return}
+  if(d.ml!=null){const m=getMine()||[];try{await openViewer(m[+d.ml].code)}catch(err){msg(t('bad_saved'),'err','#h-msg')}return}
+  if(d.me!=null){const m=getMine()||[];try{await fromCode(m[+d.me].code);curIdx=+d.me;openBuild();msg(t('editing',S.n||t('your_build')),'ok')}catch(err){msg(t('bad_saved'),'err','#h-msg')}return}
+  if(d.md!=null){const m=getMine()||[];m.splice(+d.md,1);try{localStorage.setItem(LS,JSON.stringify(m))}catch(err){}rMine();return}
+});
+document.addEventListener('contextmenu',e=>{const n=e.target.closest('[data-n]');if(!n||RO)return;e.preventDefault();talClick(n.dataset.n,true)});
+document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
+  if(d.fs){ui[d.fs]=el.value;rSkills();return}
+  if(d.add){const g=gi(ui.gs);const arr=d.add==='primary'?g.p:g.s;if(el.value)arr.push(el.value==='edmg'?[el.value,1,cls().dmg[0]]:[el.value,1]);render();return}
+  if(d.et){const [grp,i]=d.et.split(':');(grp==='primary'?gi(ui.gs).p:gi(ui.gs).s)[+i][2]=el.value;render();return}
+  if(el.id==='gup'){gi(ui.gs).u=+el.value;render();return}
+  if(d.gem!=null){gi(ui.gs).gm[+d.gem]=el.value;render();return}
+});
+const keepFocus=(id,fn)=>{const el=$('#'+id),p=el.selectionStart;fn();const n=$('#'+id);n.focus();n.setSelectionRange(p,p)};
+document.addEventListener('input',e=>{const el=e.target;
+  if(el.id==='bname'){S.n=el.value.slice(0,40);rSum();bump();return}
+  if(el.id==='blvl'){const v=parseInt(el.value);if(v>=1&&v<=D.ui.max_level){S.l=v;enforce();rSkills();rTalents();rAsc();rCharms();rSum();bump()}return}
+  if(el.id==='cq'){ui.cq=el.value;keepFocus('cq',rCharms);return}
+  if(el.id==='fq'){ui.fq=el.value;keepFocus('fq',rSkills);return}
+  if(el.id==='sgq'){ui.sq=el.value;$('#sglist').innerHTML=sigList();return}
+});
+$('#gdlg').addEventListener('close',()=>{for(const k of Object.keys(S.g))if(!gset(S.g[k])&&!(k==='weapon'))delete S.g[k];rGear();rSum();bump()});
+$('#h-code').addEventListener('keydown',e=>{if(e.key==='Enter')$('#h-go').click()});
+$('#saveb').addEventListener('click',async()=>{const code=await toCode();const m=getMine();let stored=false;
+  if(m!==null){const e={n:S.n,c:S.c,cn:cls().name,l:S.l,code};if(curIdx!=null&&m[curIdx])m[curIdx]=e;else{m.unshift(e);curIdx=0}try{localStorage.setItem(LS,JSON.stringify(m.slice(0,30)));stored=true}catch(err){}}
+  $('#scode').value=code;$('#smsg').textContent='';$('#snote').textContent=stored?t('saved_also'):t('saved_no');$('#sdlg').showModal()});
+async function copyCode(code,el,inp){try{await navigator.clipboard.writeText(code);msg(t('copied'),'ok',el)}catch(e){if(inp){inp.focus();inp.select()}msg(t('copy_fail'),'err',el)}}
+$('#scopy').addEventListener('click',()=>copyCode($('#scode').value,'#smsg',$('#scode')));
+$('#sclose').addEventListener('click',()=>$('#sdlg').close());
+$('#sview').addEventListener('click',async()=>{const c=$('#scode').value;$('#sdlg').close();await openViewer(c)});
+$('#vcopy').addEventListener('click',()=>copyCode(VCODE,'#vmsg'));
+const SITE=/^https?:$/.test(location.protocol)&&!/claude|anthropic|usercontent|localhost|127\.0\.0\.1/.test(location.hostname);
+const linkOf=c=>location.origin+location.pathname+'#'+c;
+if(SITE){$('#vlink').hidden=false;$('#slink').hidden=false}
+$('#vlink').addEventListener('click',()=>copyCode(linkOf(VCODE),'#vmsg'));
+$('#slink').addEventListener('click',()=>copyCode(linkOf($('#scode').value),'#smsg',$('#scode')));
+window.addEventListener('hashchange',async()=>{const h=location.hash.slice(1);if(h.startsWith('DK1-')&&h!==VCODE){try{await openViewer(h)}catch(e){}}});
+
+const LKEY='dkplanner.lang';
+function pickLang(){const q=new URLSearchParams(location.search).get('lang');let l=q;
+  if(!l){try{l=localStorage.getItem(LKEY)}catch(e){}}
+  return LANGS.some(x=>x[0]===l)?l:'en'}
+async function loadLang(l){
+  const [d,tx]=await Promise.all([fetch(`data/${l}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}),l==='en'?Promise.resolve({}):fetch(`i18n/${l}.json`).then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+  D=d;TX=tx;LANG=l;
+  for(const k in B2)delete B2[k];
+  for(const b in D.boards){for(const id of D.boards[b].nodes)B2[id]=b;for(const id of D.boards[b].specials)B2[id]=b}
+  applyStatic();rCards();rMine();DK.setLang(l);
+}
+async function setLang(l){
+  try{localStorage.setItem(LKEY,l)}catch(e){}
+  if(SITE){const u=new URL(location.href);u.searchParams.set('lang',l);history.replaceState(null,'',u)}
+  const was=['home','pick','ed','vw'].find(id=>!$('#'+id).hidden);
+  try{await loadLang(l)}catch(e){msg(t('data_fail'),'err');return}
+  if(S){if(was==='ed'){enforce();render()}else if(was==='vw'){rViewer()}}
+  if($('#gdlg').open){if(RO)openDlg(ui.gs);else rDlg()}
+}
+$('#lang').addEventListener('change',e=>setLang(e.target.value));
+(async()=>{
+  try{const [en,a]=await Promise.all([fetch('i18n/en.json').then(r=>r.json()),fetch('atlas.json').then(r=>r.json())]);EN=en;A=a;await loadLang(pickLang())}
+  catch(e){$('#h-msg').textContent='The planner data could not be loaded.';$('#h-loadbox').hidden=false;return}
+  const h=location.hash.slice(1);
+  if(h.startsWith('DK1-')){try{await openViewer(h)}catch(e){}}
+})();
+}
+</script>
+</body>
+</html>

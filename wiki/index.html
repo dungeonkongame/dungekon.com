@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dungekon Online · Wiki</title>
+<meta property="og:title" content="Dungekon Online Wiki">
+<meta property="og:description" content="Every class, skill, talent, item value, sigil, charm and pet.">
+<meta property="og:image" content="art/pano.webp">
+<link rel="icon" href="art/icon.webp">
+<link rel="stylesheet" href="common.css">
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px) 50px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+aside{position:sticky;top:78px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;padding-right:4px}
+@media(max-width:900px){aside{position:static;max-height:none}}
+aside a{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;padding:8px 10px;border-radius:10px;min-height:42px;font-weight:800}
+aside a:hover{background:var(--panel)}
+aside a[aria-current=page]{background:var(--raised);color:var(--gold)}
+aside .grp{font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim);margin:14px 10px 4px}
+aside .sub a{font-weight:500;font-size:15px;padding-left:22px;min-height:36px}
+@media(max-width:900px){aside nav.main{display:flex;flex-wrap:wrap;gap:6px}aside nav.main a{background:var(--panel);border:1px solid var(--line);min-height:40px;padding:6px 12px}aside .sub,aside .grp{display:none}}
+.search{position:relative;margin-bottom:18px}
+.search input{width:100%;background:var(--slot);border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 42px;font-size:17px;min-height:50px}
+.search svg{position:absolute;left:14px;top:50%;translate:0 -50%;color:var(--dim)}
+h1.pg{font-size:clamp(28px,4vw,40px);margin:4px 0 6px}
+.lead{color:var(--dim);margin:0 0 18px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;scroll-margin-top:90px}
+.card:target{border-color:var(--gold);box-shadow:0 0 0 2px #f0c66a55}
+.hd{display:flex;gap:12px;align-items:center}
+.hd b{font-size:17px;display:block;line-height:1.2}
+.hd small{color:var(--dim);font-size:13px}
+.desc{margin:8px 0 0;font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tag{font-size:13px;padding:1px 9px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+.mini{margin-top:10px;border-top:1px solid #ffffff12;padding-top:8px;display:grid;gap:6px}
+.mini h4{font-family:"Alegreya Sans",sans-serif;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
+.row{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.row b{font-size:14px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.filters select{background:var(--slot);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;font-size:15px}
+.ov{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.ov a{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:var(--ink);font-weight:800;min-height:72px}
+.ov a:hover{border-color:var(--edge)}
+.ov .n{margin-left:auto;color:var(--dim);font-weight:500}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid #ffffff12;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:800;font-size:12px;letter-spacing:.5px;text-transform:uppercase}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+td.t0{color:var(--t0)}
+.tbl{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 10px;margin-bottom:16px}
+.board{margin-bottom:16px}
+.board h2{font-size:22px}
+.brow{display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr));gap:8px;align-items:start;padding:8px 0;border-top:1px solid #ffffff10}
+.gate{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:#1a2440;border:2px solid var(--c);margin-top:4px}
+.node{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.node .ic{border-radius:50%;border:2px solid var(--c)}
+.node b{display:block;font-size:14px;line-height:1.2}
+.node p{margin:2px 0 0;color:#c9c3b6;font-size:13px}
+@media(max-width:700px){.brow{grid-template-columns:34px minmax(0,1fr)}.brow .node{grid-column:2}}
+.gnav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.gnav a{color:var(--gold);font-weight:800;text-decoration:none}
+.res a{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;text-decoration:none;color:var(--ink)}
+.res a:hover{background:var(--panel)}
+.res small{color:var(--dim)}
+.empty{color:var(--dim)}
+</style>
+</head>
+<body data-page="wiki">
+<header id="top"></header>
+<script src="common.js"></script>
+<div class="wrap">
+  <aside id="side"></aside>
+  <main>
+    <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><input type="search" id="q" autocomplete="off"></div>
+    <div id="page"></div>
+  </main>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s),esc=DK.esc;
+let D=null,A=null,TX={},EN={},LANG='en',F={cls:'',w:'',kind:'',slot:'weapon',scls:'knight',rar:'',sslot:''};
+const t=(k,...a)=>String(TX[k]??EN[k]??k).replace(/\{(\d)\}/g,(_,i)=>a[+i]??'');
+const G=k=>D&&D.gt&&D.gt[k]||k;
+const icon=(n,s=40,extra='')=>{if(!n||!A||A.pos[n]==null)return `<span class="ic" style="--s:${s}px;background-image:none;${extra}"></span>`;const i=A.pos[n],f=s/A.S;
+  return `<span class="ic" style="--s:${s}px;background-size:${A.w*f}px ${A.h*f}px;background-position:-${(i%A.cols)*s}px -${Math.floor(i/A.cols)*s}px;${extra}"></span>`};
+const rc=r=>`var(--r${Math.max(0,Math.min(5,r))})`;
+const WN=w=>G('w_'+w),ELN=e=>D.ui.elem[e]||e,clsName=id=>D.classes.find(c=>c.id===id)?.name||id;
+const TIERN=r=>G({2:'rar_rare',3:'rar_legendary',4:'rar_mythic',5:'rar_divine'}[r]);
+const TYK=['projectile','aoe','melee','spell','attack','duration','summon','channel'];
+const nf=n=>Number(n).toLocaleString(LANG);
+const SECS=()=>[['classes',t('w_classes'),D.classes.length],['skills',G('nav_abil'),base().length],['talents',G('nav_skills'),Object.keys(D.boards).length],['asc',G('star_hero'),Object.keys(D.asc).length],
+  ['stats',t('w_stats'),''],['sigils',G('slot_sigil'),D.sigils.length],['kon',t('w_kon'),D.kon.length],['gems',G('tab_gem'),D.gems.length],['charms',G('stash_charms'),D.charms.length],['pets',G('nav_minion'),D.pets.length]];
+const base=()=>Object.values(D.skills).filter(s=>s.src===s.id);
+const varsOf=id=>Object.values(D.skills).filter(s=>s.src===id);
+const route=()=>{const h=decodeURIComponent(location.hash.replace(/^#\/?/,'')).split('/');return {sec:h[0]||'',id:h[1]||''}};
+const sel=(key,opts,all)=>`<select data-f="${key}">${all!=null?`<option value="">${esc(all)}</option>`:''}${opts.map(([v,n])=>`<option value="${esc(v)}" ${String(F[key])===String(v)?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
+
+function side(){const r=route();
+  let h=`<nav class="main"><a href="wiki/#/" ${!r.sec?'aria-current="page"':''}>${esc(t('w_overview'))}</a>`+SECS().map(([k,n])=>`<a href="wiki/#/${k}" ${r.sec===k?'aria-current="page"':''}>${esc(n)}</a>`).join('')+`</nav>`;
+  $('#side').innerHTML=h}
+
+/* ---------- Seiten ---------- */
+function pOverview(){return `<h1 class="pg">${esc(t('wiki'))}</h1><p class="lead">${esc(t('w_intro'))} · ${esc(G('rank_col_cls'))}, ${esc(G('nav_abil'))}, ${esc(G('nav_skills'))}… · v${esc(D.build)}</p>
+  <div class="ov">${SECS().map(([k,n,c])=>`<a href="wiki/#/${k}">${esc(n)}<span class="n">${c}</span></a>`).join('')}</div>`}
+
+function pClasses(){return `<h1 class="pg">${esc(t('w_classes'))}</h1><div class="grid">${D.classes.map(c=>`<div class="card" id="${c.id}">
+  <div class="hd"><img src="art/card_${c.id}.webp" alt="" width="70" height="113" style="border-radius:10px;object-fit:cover"><div><b style="font-size:22px;font-family:Cinzel,serif;color:var(--gold)">${esc(c.name)}</b>
+  <small>${esc(t('w_weapons'))}: ${esc(c.weapons.map(WN).join(', '))}<br>${esc(t('w_attr'))}: ${esc(D.ui.attr[c.primary])}<br>${esc(t('w_dmg'))}: ${esc(c.dmg.map(ELN).join(', '))}</small></div></div>
+  <div class="mini"><h4>${esc(G('star_hero'))}</h4>${c.asc.map(a=>D.asc[a]).filter(Boolean).map(a=>`<a class="row" href="wiki/#/asc/${a.id}" style="text-decoration:none;color:var(--ink)">${icon(a.icon,32)}<span><b style="color:#${a.col}">${esc(a.name)}</b><br><span style="color:#c9c3b6">${esc(a.desc)}</span></span></a>`).join('')}</div>
+  <div class="mini"><a class="btn alt" data-nav="planner/" href="planner/">${esc(t('planner'))}</a></div></div>`).join('')}</div>`}
+
+function pSkills(){const kinds=['basic','strong','special'];
+  const list=base().filter(s=>(!F.cls||s.cls===F.cls)&&(!F.w||s.wt.includes(F.w))&&(!F.kind||s.kind===F.kind));
+  let h=`<h1 class="pg">${esc(G('nav_abil'))}</h1><div class="filters">${sel('kind',kinds.map(k=>[k,G('abs_'+k)]),t('all_types'))}${sel('cls',D.classes.map(c=>[c.id,c.name]),t('all_classes'))}${sel('w',D.ui.wtypes.map(w=>[w,WN(w)]),t('all_weapons'))}</div>`;
+  for(const k of kinds){const l=list.filter(s=>s.kind===k).sort((a,b)=>a.cls.localeCompare(b.cls)||a.lvl-b.lvl);if(!l.length)continue;
+    h+=`<h2 style="margin:18px 0 10px">${esc(G('abs_'+k))}</h2><div class="grid">${l.map(skillCard).join('')}</div>`}
+  return h}
+function skillCard(s){const v=varsOf(s.id);
+  return `<div class="card" id="${s.id}"><div class="hd">${icon(s.icon,48)}<div><b>${esc(s.name)}</b><small>${esc(clsName(s.cls))} · ${esc(t('lvl',s.lvl))}${s.cd?' · '+esc(t('cd',nf(s.cd/1000))):''}</small></div></div>
+  <p class="desc">${esc(s.desc20)}</p><div class="tags">${s.wt.map(w=>`<span class="tag">${esc(WN(w))}</span>`).join('')}${s.props.filter(x=>TYK.includes(x)).map(x=>`<span class="tag">${esc(G('prop_'+x))}</span>`).join('')}</div>
+  ${v.length>1?`<div class="mini"><h4>${esc(t('w_variants'))}</h4>${v.filter(x=>x.id!==s.id).map(x=>`<div class="row">${icon(x.icon,28)}<span><b>${esc(x.name)}</b> · ${esc(ELN(x.type))}<br><span style="color:#c9c3b6">${esc(x.desc20)}</span></span></div>`).join('')}</div>`:''}
+  ${s.sups.length?`<div class="mini"><h4>${esc(t('w_supports'))}</h4>${s.sups.map(id=>D.supports[id]).filter(Boolean).map(x=>`<div class="row">${icon(x.icon,24)}<span><b style="color:var(--teal)">${esc(x.name.split(': ').pop())}</b> ${esc(x.desc)}</span></div>`).join('')}</div>`:''}</div>`}
+
+function starOf(b){return D.stars.find(s=>s.id===D.boards[b].star)}
+function pTalents(){const bs=Object.values(D.boards).sort((a,b)=>(b.main-a.main)||a.name.localeCompare(b.name));
+  return `<h1 class="pg">${esc(G('nav_skills'))}</h1>`+bs.map(bd=>{const st=starOf(bd.id),c='#'+st.col;
+    return `<div class="card board" id="${bd.id}" style="--c:${c}"><div class="hd"><span style="width:34px;height:34px;border-radius:50%;background:${c};flex:none;box-shadow:0 0 12px ${c}"></span><div><h2 style="color:${c}">${esc(bd.name)}</h2><small>${esc(bd.main?t('main_star'):t('side_board','').trim())} · ${esc(st.line)}</small></div></div>
+    ${bd.rows.map(r=>{const ns=bd.nodes.filter(n=>D.talents[n].req===r).sort((a,b)=>D.talents[a].x-D.talents[b].x);
+      return `<div class="brow"><span class="gate">${r}</span>${ns.map(n=>{const tl=D.talents[n];return `<div class="node">${icon(tl.icon,36)}<span><b>${esc(tl.name)} <span style="color:var(--dim);font-weight:500">${tl.max}</span></b><p>${esc(tl.ranks[tl.ranks.length-1])}</p></span></div>`}).join('')}</div>`}).join('')}
+    <div class="mini"><h4>${esc(G('star_specials'))}</h4>${bd.specials.map(n=>{const tl=D.talents[n];return `<div class="row"><span style="width:14px;height:14px;transform:rotate(45deg);background:${c};flex:none;margin:4px 6px 0 2px;border-radius:2px"></span><span><b>${esc(tl.name)}</b> <span style="color:#c9c3b6">${esc(tl.ranks[0])}</span></span></div>`}).join('')}</div></div>`}).join('')}
+
+function pAsc(){return `<h1 class="pg">${esc(G('star_hero'))}</h1><p class="lead">${esc(t('hint_asc'))}</p>`+D.classes.map(c=>`<h2 style="margin:20px 0 10px">${esc(c.name)}</h2><div class="grid">${c.asc.map(a=>D.asc[a]).filter(Boolean).map(a=>{const cc='#'+a.col,maxR=Math.max(...a.nodes.map(n=>n.row));
+  let h=`<div class="card" id="${a.id}" style="--c:${cc}"><div class="hd">${icon(a.icon,44)}<div><b style="color:${cc};font-size:19px">${esc(a.name)}</b><small>${esc(a.desc)}</small></div></div>`;
+  for(let r=0;r<=maxR;r++)h+=a.nodes.filter(n=>n.row===r).sort((x,y)=>x.col-y.col).map(n=>`<div class="row" style="margin-top:8px"><span class="gate" style="width:28px;height:28px;margin:0;flex:none">${r===0?'★':r}</span>${icon(n.icon,30)}<span><b>${esc(n.name)}</b><br><span style="color:#c9c3b6">${esc(n.desc)}</span></span></div>`).join('');
+  return h+'</div>'}).join('')}</div>`).join('')}
+
+function rawVal(key,spread){const V=D.vals,st=V.stats[key];if(!st)return 0;let il=70*V.ilpl;if(st[2])il=Math.min(il,V.cap_il);
+  const num=st[0]*il*(100+V.rarbonus[V.rare])*spread;return st[1]==='bp'?Math.max(1,Math.round(num/1e9))*100:Math.max(1,Math.round(num/1e11))}
+const fmtV=(key,v)=>key.endsWith('_bp')||key==='edmg'?String(v/100):String(v);
+function rng(key,ti){const [lo,hi]=D.vals.bands[ti];const a=fmtV(key,rawVal(key,lo)),b=fmtV(key,rawVal(key,hi));return a===b?a:a+'–'+b}
+function pStats(){const slots=D.ui.equip.filter(k=>k!=='ring2'),pool=D.gear[F.slot],c=D.classes.find(x=>x.id===F.scls);
+  const allowed=k=>!D.stats[k]||!D.stats[k].cls||!D.stats[k].cls.length||D.stats[k].cls.includes(F.scls);
+  const nm=k=>{const key=k==='main'?c.primary:(k==='edmg'?'dmg_'+c.dmg[0]+'_bp':k);return (D.tpl[key]||D.tpl[k]||'#').replace(/[+]?#%?/,'').replace(/^\s*[:：]?\s*/,'').trim()||D.stats[k]?.name||k};
+  const tb=(grp,lbl)=>`<div class="tbl"><table><thead><tr><th>${esc(lbl)}</th><th class="t0">T0</th>${[1,2,3,4,5].map(i=>`<th>T${i}</th>`).join('')}</tr></thead><tbody>${pool[grp].filter(allowed).map(k=>`<tr><td>${esc(k==='edmg'?t('elem_dmg'):(k==='main'?D.ui.attr[c.primary]:(D.stats[k]?.name||nm(k))))}</td><td class="n t0">${rng(k,0)}</td>${[1,2,3,4,5].map(i=>`<td class="n">${rng(k,i)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<h1 class="pg">${esc(t('w_stats'))}</h1><p class="lead">${esc(t('w_tier_note'))}</p><div class="filters">${sel('slot',slots.map(k=>[k,D.ui.slot_names[k]]))}${sel('scls',D.classes.map(x=>[x.id,x.name]))}</div>`+tb('primary',G('tip_primary'))+tb('secondary',G('tip_secondary'))}
+
+function pSigils(){const slots=[...new Set(D.sigils.map(x=>x.slot))];
+  const l=D.sigils.filter(x=>(!F.sslot||x.slot===F.sslot)&&(!F.rar||String(x.id.startsWith('pk_')?'k':x.tier)===F.rar)).sort((a,b)=>b.tier-a.tier||a.name.localeCompare(b.name));
+  return `<h1 class="pg">${esc(G('slot_sigil'))}</h1><div class="filters">${sel('sslot',slots.map(k=>[k,D.ui.slot_names[k]||k]),G('th_search_short')+' · '+t('all'))}${sel('rar',[['5',TIERN(5)],['4',TIERN(4)],['3',TIERN(3)],['k',G('rar_kon')]],t('all'))}</div>
+  <div class="grid">${l.map(x=>`<div class="card" id="${x.id}"><div class="hd">${icon(x.icon,40)}<div><b style="color:${x.id.startsWith('pk_')?'var(--kon)':rc(x.tier)}">${esc(x.name)}</b><small>${esc(x.id.startsWith('pk_')?G('rar_kon'):TIERN(x.tier))} · ${esc(D.ui.slot_names[x.slot]||x.slot)}${x.min>1?' · '+esc(t('w_min_lvl',x.min)):''}</small></div></div><p class="desc">${esc(x.desc)}</p></div>`).join('')}</div>`}
+
+function pKon(){return `<h1 class="pg">${esc(t('w_kon'))}</h1><div class="grid">${D.kon.map(x=>`<div class="card" id="${x.id}"><div class="hd">${icon(x.icon,44)}<div><b style="color:var(--kon)">${esc(x.name)}</b><small>${esc(D.ui.slot_names[x.slot]||x.slot)}</small></div></div><p class="desc">${esc(x.desc)}</p></div>`).join('')}</div>`}
+
+function pGems(){return `<h1 class="pg">${esc(G('tab_gem'))}</h1><div class="tbl"><table><thead><tr><th></th><th>${esc(D.ui.slot_names.weapon)}</th><th>${esc(D.ui.slot_names.chest||'')}</th><th>${esc(D.ui.slot_names.ring||'')} / ${esc(D.ui.slot_names.necklace||'')}</th></tr></thead><tbody>
+  ${D.gems.map(x=>`<tr id="${x.id}"><td><span class="row">${icon(x.icon,26)}<b>${esc(x.name)}</b></span></td><td>${esc(x.weapon||'')}</td><td>${esc(x.armor||'')}</td><td>${esc(x.acc||'')}</td></tr>`).join('')}</tbody></table></div>`}
+
+function pCharms(){const l=D.charms.filter(x=>!F.rar||String(x.rar)===F.rar).sort((a,b)=>b.rar-a.rar||a.name.localeCompare(b.name));
+  return `<h1 class="pg">${esc(G('stash_charms'))}</h1><div class="filters">${sel('rar',[['5',TIERN(5)],['4',TIERN(4)],['3',TIERN(3)],['2',TIERN(2)]],t('all'))}</div>
+  <div class="grid">${l.map(x=>`<div class="card" id="${x.id}"><div class="hd">${icon(x.icon,40)}<div><b style="color:${rc(x.rar)}">${esc(x.name)}</b><small>${esc(TIERN(x.rar)||'')}${x.cls?' · '+esc(t('cls_only',clsName(x.cls))):''}</small></div></div><p class="desc">${esc(x.desc)}</p></div>`).join('')}</div>`}
+
+function pPets(){return `<h1 class="pg">${esc(G('nav_minion'))}</h1><div class="grid">${D.pets.map(x=>`<div class="card" id="${x.id}"><div class="hd">${icon(x.icon,48)}<div><b style="color:${rc(x.rar)}">${esc(x.name)}</b><small>${esc(x.trick)}</small></div></div>
+  <div class="mini">${x.stars.map((s,i)=>`<div class="row"><b style="color:var(--gold);min-width:30px">${i+1}★</b><span>${esc(s)}</span></div>`).join('')}</div></div>`).join('')}</div>`}
+
+/* ---------- Suche ueber alles ---------- */
+let IDX=[];
+function buildIdx(){const plain=s=>String(s||'').replace(/\{[^}]*\}|\[[^\]]*\]/g,'');IDX=[];
+  const add=(sec,id,name,extra,ic,col)=>IDX.push({sec,id,name,ic,col,hay:(name+' '+plain(extra)).toLowerCase()});
+  D.classes.forEach(c=>add('classes',c.id,c.name,'',null));
+  base().forEach(s=>add('skills',s.id,s.name,s.desc+' '+varsOf(s.id).map(v=>v.name).join(' '),s.icon));
+  Object.values(D.boards).forEach(b=>add('talents',b.id,b.name,b.nodes.concat(b.specials).map(n=>D.talents[n].name+' '+D.talents[n].ranks.join(' ')).join(' '),null,'#'+starOf(b.id).col));
+  Object.values(D.asc).forEach(a=>add('asc',a.id,a.name,a.desc+' '+a.nodes.map(n=>n.name+' '+n.desc).join(' '),a.icon));
+  D.sigils.forEach(x=>add('sigils',x.id,x.name,x.desc,x.icon));D.kon.forEach(x=>add('kon',x.id,x.name,x.desc,x.icon));
+  D.gems.forEach(x=>add('gems',x.id,x.name,[x.weapon,x.armor,x.acc].join(' '),x.icon));D.charms.forEach(x=>add('charms',x.id,x.name,x.desc,x.icon));
+  D.pets.forEach(x=>add('pets',x.id,x.name,x.trick+' '+x.stars.join(' '),x.icon))}
+function pSearch(q){const words=q.toLowerCase().split(/\s+/).filter(Boolean);const secN=Object.fromEntries(SECS().map(x=>[x[0],x[1]]));
+  const hits=IDX.filter(e=>words.every(w=>e.hay.includes(w))).sort((a,b)=>(b.name.toLowerCase().includes(words[0])-a.name.toLowerCase().includes(words[0])));
+  return `<h1 class="pg">${esc(t('w_results',hits.length))}</h1><div class="res">${hits.slice(0,200).map(e=>`<a href="wiki/#/${e.sec}/${e.id}">${e.ic?icon(e.ic,32):`<span style="width:32px;height:32px;border-radius:50%;background:${e.col||'var(--raised)'};flex:none"></span>`}<span><b>${esc(e.name)}</b><br><small>${esc(secN[e.sec])}</small></span></a>`).join('')||`<p class="empty">${esc(t('no_match'))}</p>`}</div>`}
+
+/* ---------- Anzeigen ---------- */
+function show(){const r=route();side();const q=$('#q').value.trim();
+  if(q){$('#page').innerHTML=pSearch(q);return}
+  const P={classes:pClasses,skills:pSkills,talents:pTalents,asc:pAsc,stats:pStats,sigils:pSigils,kon:pKon,gems:pGems,charms:pCharms,pets:pPets};
+  $('#page').innerHTML=(P[r.sec]||pOverview)();
+  for(const a of $('#page').querySelectorAll('[data-nav]'))a.href=a.dataset.nav+(LANG==='en'?'':'?lang='+LANG);
+  if(r.id){const el=document.getElementById(r.id);if(el){el.scrollIntoView({block:'start'});el.classList.add('hit')}}else window.scrollTo(0,0)}
+addEventListener('hashchange',()=>{$('#q').value='';show()});
+document.addEventListener('change',e=>{const k=e.target.dataset.f;if(k){F[k]=e.target.value;show()}});
+let qT=0;$('#q').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(show,150)});
+async function load(l){const [d,tx]=await Promise.all([fetch(`data/${l}.json`).then(r=>r.json()),DK.texts(l)]);D=d;EN=tx.en;TX=tx.tx;LANG=l;
+  $('#q').placeholder=t('w_search');document.title='Dungekon Online · '+t('wiki');
+  for(const el of document.querySelectorAll('[data-t]'))el.textContent=t(el.dataset.t);
+  buildIdx();DK.setLang(l);show()}
+$('#lang').addEventListener('change',e=>load(e.target.value));
+(async()=>{A=await fetch('atlas.json').then(r=>r.json());await load(DK.pick())})();
+}
+</script>
+</body>
+</html>
