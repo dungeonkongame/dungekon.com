@@ -142,7 +142,8 @@ function pAsc(){return `<h1 class="pg">${esc(G('star_hero'))}</h1><p class="lead
 function rawVal(key,spread){const V=D.vals,st=V.stats[key];if(!st)return 0;let il=70*V.ilpl;if(st[2])il=Math.min(il,V.cap_il);
   const num=st[0]*il*(100+V.rarbonus[V.rare])*spread;return st[1]==='bp'?Math.max(1,Math.round(num/1e9))*100:Math.max(1,Math.round(num/1e11))}
 const fmtV=(key,v)=>key.endsWith('_bp')||key==='edmg'?String(v/100):String(v);
-function rng(key,ti){const [lo,hi]=D.vals.bands[ti];const a=fmtV(key,rawVal(key,lo)),b=fmtV(key,rawVal(key,hi));return a===b?a:a+'–'+b}
+function grt(key,top){if(key==='potions')return 2;let v=Math.floor(top*150/100);if(key.endsWith('_bp'))v=Math.max(100,Math.floor((v+50)/100)*100);return Math.max(v,top)}
+function rng(key,ti){if(ti===0)return fmtV(key,grt(key,rawVal(key,D.vals.vmax)));const [lo,hi]=D.vals.bands[ti];const a=fmtV(key,rawVal(key,lo)),b=fmtV(key,rawVal(key,hi));return a===b?a:a+'–'+b}
 function pStats(){const slots=D.ui.equip.filter(k=>k!=='ring2'),pool=D.gear[F.slot],c=D.classes.find(x=>x.id===F.scls);
   const allowed=k=>!D.stats[k]||!D.stats[k].cls||!D.stats[k].cls.length||D.stats[k].cls.includes(F.scls);
   const nm=k=>{const key=k==='main'?c.primary:(k==='edmg'?'dmg_'+c.dmg[0]+'_bp':k);return (D.tpl[key]||D.tpl[k]||'#').replace(/[+]?#%?/,'').replace(/^\s*[:：]?\s*/,'').trim()||D.stats[k]?.name||k};
