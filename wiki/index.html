@@ -94,7 +94,7 @@ const TIERN=r=>G({2:'rar_rare',3:'rar_legendary',4:'rar_mythic',5:'rar_divine'}[
 const TYK=['projectile','aoe','melee','spell','attack','duration','summon','channel'];
 const nf=n=>Number(n).toLocaleString(LANG);
 const SECS=()=>[['classes',t('w_classes'),D.classes.length],['skills',G('nav_abil'),base().length],['talents',G('nav_skills'),Object.keys(D.boards).length],['asc',G('star_hero'),Object.keys(D.asc).length],
-  ['stats',t('w_stats'),''],['sigils',G('slot_sigil'),D.sigils.length],['kon',t('w_kon'),D.kon.length],['gems',G('tab_gem'),D.gems.length],['charms',G('stash_charms'),D.charms.length],['pets',G('nav_minion'),D.pets.length]];
+  ['stats',t('w_stats'),''],['sigils',G('slot_sigil'),D.sigils.length],['kon',t('w_kon'),D.kon.length],['gems',G('tab_gem'),D.gems.length],['charms',G('stash_charms'),D.charms.length],['pets',G('nav_minion'),D.pets.length],['buffs',t('w_buffs'),(D.status||[]).length+(D.buffs||[]).length+(D.auras||[]).length]];
 const base=()=>Object.values(D.skills).filter(s=>s.src===s.id);
 const varsOf=id=>Object.values(D.skills).filter(s=>s.src===id);
 const route=()=>{const h=decodeURIComponent(location.hash.replace(/^#\/?/,'')).split('/');return {sec:h[0]||'',id:h[1]||''}};
@@ -164,8 +164,16 @@ function pCharms(){const l=D.charms.filter(x=>!F.rar||String(x.rar)===F.rar).sor
   return `<h1 class="pg">${esc(G('stash_charms'))}</h1><div class="filters">${sel('rar',[['5',TIERN(5)],['4',TIERN(4)],['3',TIERN(3)],['2',TIERN(2)]],t('all'))}</div>
   <div class="grid">${l.map(x=>`<div class="card" id="${x.id}"><div class="hd">${icon(x.icon,40)}<div><b style="color:${rc(x.rar)}">${esc(x.name)}</b><small>${esc(TIERN(x.rar)||'')}${x.cls?' · '+esc(t('cls_only',clsName(x.cls))):''}</small></div></div><p class="desc">${esc(x.desc)}</p></div>`).join('')}</div>`}
 
-function pPets(){return `<h1 class="pg">${esc(G('nav_minion'))}</h1><div class="grid">${D.pets.map(x=>`<div class="card" id="${x.id}"><div class="hd">${icon(x.icon,48)}<div><b style="color:${rc(x.rar)}">${esc(x.name)}</b><small>${esc(x.trick)}</small></div></div>
+function pPets(){return `<h1 class="pg">${esc(G('nav_minion'))}</h1><div class="grid">${D.pets.map(x=>`<div class="card" id="${x.id}"${x.ult?' style="border-color:#ff2a2a"':''}><div class="hd">${icon(x.icon,48,x.ult?'box-shadow:0 0 10px #ff2a2a':'')}<div><b style="color:${x.ult?'#ff2a2a':rc(x.rar)}">${esc(x.name)}</b><small>${x.ult?esc(G('rar_ultimate'))+' · ':''}${esc(x.trick)}</small></div></div>${x.ult?`<p class="desc" style="color:#ff8a8a">${esc(G('ult_pet_tip'))}</p>`:''}
   <div class="mini">${x.stars.map((s,i)=>`<div class="row"><b style="color:var(--gold);min-width:30px">${i+1}★</b><span>${esc(s)}</span></div>`).join('')}</div></div>`).join('')}</div>`}
+
+function bCard(x,col){const m=[];if(x.max>1)m.push(t('w_stacks',x.max));if(x.ms>0)m.push(t('w_secs',(x.ms/1000).toLocaleString(LANG)));if(x.lvl)m.push(G('prof_lvl')+' '+x.lvl);
+  return `<div class="card" id="${x.id}"><div class="hd">${icon(x.icon,40)}<div><b${col?` style="color:#${col}"`:''}>${esc(x.name)}</b><small>${esc(m.join(' · '))}</small></div></div><p class="desc">${esc(x.desc)}</p></div>`}
+function pBuffs(){const by=a=>a.slice().sort((p,q)=>p.name.localeCompare(q.name));
+  return `<h1 class="pg">${esc(t('w_buffs'))}</h1><p class="lead">${esc(t('w_buffs_intro'))}</p>
+  <h2 id="status" style="margin:20px 0 10px">${esc(t('w_status'))}</h2><div class="grid">${by(D.status||[]).map(x=>bCard(x)).join('')}</div>
+  <h2 id="hero" style="margin:20px 0 10px">${esc(t('w_herobuffs'))}</h2><div class="grid">${by(D.buffs||[]).map(x=>bCard(x)).join('')}</div>
+  ${(D.auras||[]).length?`<h2 id="auras" style="margin:20px 0 10px">${esc(t('w_auras',clsName('doomcaller')))}</h2><div class="grid">${D.auras.map(x=>bCard(x,x.col)).join('')}</div>`:''}`}
 
 /* ---------- Suche ueber alles ---------- */
 let IDX=[];
@@ -177,7 +185,8 @@ function buildIdx(){const plain=s=>String(s||'').replace(/\{[^}]*\}|\[[^\]]*\]/g
   Object.values(D.asc).forEach(a=>add('asc',a.id,a.name,a.desc+' '+a.nodes.map(n=>n.name+' '+n.desc).join(' '),a.icon));
   D.sigils.forEach(x=>add('sigils',x.id,x.name,x.desc,x.icon));D.kon.forEach(x=>add('kon',x.id,x.name,x.desc,x.icon));
   D.gems.forEach(x=>add('gems',x.id,x.name,[x.weapon,x.armor,x.acc].join(' '),x.icon));D.charms.forEach(x=>add('charms',x.id,x.name,x.desc,x.icon));
-  D.pets.forEach(x=>add('pets',x.id,x.name,x.trick+' '+x.stars.join(' '),x.icon))}
+  D.pets.forEach(x=>add('pets',x.id,x.name,x.trick+' '+x.stars.join(' '),x.icon));
+  [].concat(D.status||[],D.buffs||[],D.auras||[]).forEach(x=>add('buffs',x.id,x.name,x.desc,x.icon))}
 function pSearch(q){const words=q.toLowerCase().split(/\s+/).filter(Boolean);const secN=Object.fromEntries(SECS().map(x=>[x[0],x[1]]));
   const hits=IDX.filter(e=>words.every(w=>e.hay.includes(w))).sort((a,b)=>(b.name.toLowerCase().includes(words[0])-a.name.toLowerCase().includes(words[0])));
   return `<h1 class="pg">${esc(t('w_results',hits.length))}</h1><div class="res">${hits.slice(0,200).map(e=>`<a href="wiki/#/${e.sec}/${e.id}">${e.ic?icon(e.ic,32):`<span style="width:32px;height:32px;border-radius:50%;background:${e.col||'var(--raised)'};flex:none"></span>`}<span><b>${esc(e.name)}</b><br><small>${esc(secN[e.sec])}</small></span></a>`).join('')||`<p class="empty">${esc(t('no_match'))}</p>`}</div>`}
@@ -185,7 +194,7 @@ function pSearch(q){const words=q.toLowerCase().split(/\s+/).filter(Boolean);con
 /* ---------- Anzeigen ---------- */
 function show(){const r=route();side();const q=$('#q').value.trim();
   if(q){$('#page').innerHTML=pSearch(q);return}
-  const P={classes:pClasses,skills:pSkills,talents:pTalents,asc:pAsc,stats:pStats,sigils:pSigils,kon:pKon,gems:pGems,charms:pCharms,pets:pPets};
+  const P={classes:pClasses,skills:pSkills,talents:pTalents,asc:pAsc,stats:pStats,sigils:pSigils,kon:pKon,gems:pGems,charms:pCharms,pets:pPets,buffs:pBuffs};
   $('#page').innerHTML=(P[r.sec]||pOverview)();
   for(const a of $('#page').querySelectorAll('[data-nav]'))a.href=a.dataset.nav+(LANG==='en'?'':'?lang='+LANG);
   if(r.id){const el=document.getElementById(r.id);if(el){el.scrollIntoView({block:'start'});el.classList.add('hit')}}else window.scrollTo(0,0)}
