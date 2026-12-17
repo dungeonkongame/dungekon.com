@@ -83,7 +83,7 @@ td.t0{color:var(--t0)}
 <script>
 {
 const $=s=>document.querySelector(s),esc=DK.esc;
-let D=null,A=null,TX={},EN={},LANG='en',F={cls:'',w:'',kind:'',slot:'weapon',scls:'knight',rar:'',sslot:''};
+let D=null,A=null,TX={},EN={},LANG='en',F={cls:'',w:'',kind:'',slot:'weapon',scls:'knight',rar:'',sslot:'',ptab:'',ctab:'',stab:'',spcls:'',supcls:''};
 const t=(k,...a)=>String(TX[k]??EN[k]??k).replace(/\{(\d)\}/g,(_,i)=>a[+i]??'');
 const G=k=>D&&D.gt&&D.gt[k]||k;
 const icon=(n,s=40,extra='')=>{if(!n||!A||A.pos[n]==null)return `<span class="ic" style="--s:${s}px;background-image:none;${extra}"></span>`;const i=A.pos[n],f=s/A.S;
@@ -94,8 +94,10 @@ const TIERN=r=>G({2:'rar_rare',3:'rar_legendary',4:'rar_mythic',5:'rar_divine'}[
 const TYK=['projectile','aoe','melee','spell','attack','duration','summon','channel'];
 const nf=n=>Number(n).toLocaleString(LANG);
 const SECS=()=>[['classes',t('w_classes'),D.classes.length],['skills',G('nav_abil'),base().length],['talents',G('nav_skills'),Object.keys(D.boards).length],['asc',G('star_hero'),Object.keys(D.asc).length],
-  ['stats',t('w_stats'),''],['sigils',G('slot_sigil'),D.sigils.length],['kon',t('w_kon'),D.kon.length],['gems',G('tab_gem'),D.gems.length],['charms',G('stash_charms'),D.charms.length],['pets',G('nav_minion'),D.pets.length],['buffs',t('w_buffs'),(D.status||[]).length+(D.buffs||[]).length+(D.auras||[]).length]];
+  ['stats',t('w_stats'),''],['sigils',G('slot_sigil'),D.sigils.length],['kon',t('w_kon'),D.kon.length],['gems',G('tab_gem'),D.gems.length],['charms',G('stash_charms'),D.charms.length],['pets',G('nav_minion'),D.pets.length],['supports',t('w_supstones'),Object.keys(D.supports).length],['buffs',t('w_buffs'),(D.status||[]).length+(D.buffs||[]).length+(D.auras||[]).length]];
 const base=()=>Object.values(D.skills).filter(s=>s.src===s.id);
+const ULT='#ff2a2a';
+const tabs=(key,list)=>`<div class="tabs" style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px">${list.map(([v,n,c])=>`<button type="button" class="btn alt" data-tab="${key}" data-v="${esc(v)}" style="min-height:38px;padding:6px 16px;${String(F[key])===String(v)?`border-color:${c||'var(--gold)'};color:${c||'var(--gold)'};box-shadow:0 0 10px ${c||'var(--gold)'}55`:''}">${esc(n)}</button>`).join('')}</div>`;
 const varsOf=id=>Object.values(D.skills).filter(s=>s.src===id);
 const route=()=>{const h=decodeURIComponent(location.hash.replace(/^#\/?/,'')).split('/');return {sec:h[0]||'',id:h[1]||''}};
 const sel=(key,opts,all)=>`<select data-f="${key}">${all!=null?`<option value="">${esc(all)}</option>`:''}${opts.map(([v,n])=>`<option value="${esc(v)}" ${String(F[key])===String(v)?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
@@ -124,7 +126,7 @@ function skillCard(s){const v=varsOf(s.id);
   return `<div class="card" id="${s.id}"><div class="hd">${icon(s.icon,48)}<div><b>${esc(s.name)}</b><small>${esc(clsName(s.cls))} · ${esc(t('lvl',s.lvl))}${s.cd?' · '+esc(t('cd',nf(s.cd/1000))):''}</small></div></div>
   <p class="desc">${esc(s.desc20)}</p><div class="tags">${s.wt.map(w=>`<span class="tag">${esc(WN(w))}</span>`).join('')}${s.props.filter(x=>TYK.includes(x)).map(x=>`<span class="tag">${esc(G('prop_'+x))}</span>`).join('')}</div>
   ${v.length>1?`<div class="mini"><h4>${esc(t('w_variants'))}</h4>${v.filter(x=>x.id!==s.id).map(x=>`<div class="row">${icon(x.icon,28)}<span><b>${esc(x.name)}</b> · ${esc(ELN(x.type))}<br><span style="color:#c9c3b6">${esc(x.desc20)}</span></span></div>`).join('')}</div>`:''}
-  ${s.sups.length?`<div class="mini"><h4>${esc(t('w_supports'))}</h4>${s.sups.map(id=>D.supports[id]).filter(Boolean).map(x=>`<div class="row">${icon(x.icon,24)}<span><b style="color:var(--teal)">${esc(x.name.split(': ').pop())}</b> ${esc(x.desc)}</span></div>`).join('')}</div>`:''}</div>`}
+  ${s.sups.length?`<div class="mini"><h4>${esc(t('w_supports'))}</h4>${s.sups.concat(Object.values(D.supports).filter(x=>x.ult&&x.for===s.id).map(x=>x.id)).map(id=>D.supports[id]).filter(Boolean).map(x=>`<div class="row">${icon(x.icon,24)}<span><b style="color:${x.ult?ULT:'var(--teal)'}">${esc(x.name.split(': ').pop())}</b> ${esc(x.desc)}</span></div>`).join('')}</div>`:''}</div>`}
 
 function starOf(b){return D.stars.find(s=>s.id===D.boards[b].star)}
 function pTalents(){const bs=Object.values(D.boards).sort((a,b)=>(b.main-a.main)||a.name.localeCompare(b.name));
@@ -160,12 +162,22 @@ function pKon(){return `<h1 class="pg">${esc(t('w_kon'))}</h1><div class="grid">
 function pGems(){return `<h1 class="pg">${esc(G('tab_gem'))}</h1><div class="tbl"><table><thead><tr><th></th><th>${esc(D.ui.slot_names.weapon)}</th><th>${esc(D.ui.slot_names.chest||'')}</th><th>${esc(D.ui.slot_names.ring||'')} / ${esc(D.ui.slot_names.necklace||'')}</th></tr></thead><tbody>
   ${D.gems.map(x=>`<tr id="${x.id}"><td><span class="row">${icon(x.icon,26)}<b>${esc(x.name)}</b></span></td><td>${esc(x.weapon||'')}</td><td>${esc(x.armor||'')}</td><td>${esc(x.acc||'')}</td></tr>`).join('')}</tbody></table></div>`}
 
-function pCharms(){const l=D.charms.filter(x=>!F.rar||String(x.rar)===F.rar).sort((a,b)=>b.rar-a.rar||a.name.localeCompare(b.name));
-  return `<h1 class="pg">${esc(G('stash_charms'))}</h1><div class="filters">${sel('rar',[['5',TIERN(5)],['4',TIERN(4)],['3',TIERN(3)],['2',TIERN(2)]],t('all'))}</div>
-  <div class="grid">${l.map(x=>`<div class="card" id="${x.id}"><div class="hd">${icon(x.icon,40)}<div><b style="color:${rc(x.rar)}">${esc(x.name)}</b><small>${esc(TIERN(x.rar)||'')}${x.cls?' · '+esc(t('cls_only',clsName(x.cls))):''}</small></div></div><p class="desc">${esc(x.desc)}</p></div>`).join('')}</div>`}
+function pCharms(){const u=F.ctab==='ult';
+  const l=D.charms.filter(x=>u?x.ult:(!x.ult&&(!F.rar||String(x.rar)===F.rar))).filter(x=>!u||!F.spcls||x.cls===F.spcls||(F.spcls==='-'&&!x.cls)).sort((a,b)=>(a.cls||'').localeCompare(b.cls||'')||b.rar-a.rar||a.name.localeCompare(b.name));
+  return `<h1 class="pg">${esc(G('stash_charms'))}</h1>${tabs('ctab',[['',t('all')],['ult',G('rar_ultimate'),ULT]])}
+  ${u?`<p class="lead" style="color:#ff8a8a">${esc(t('w_ult_charms'))}</p><div class="filters">${sel('spcls',[['-',t('w_for_all')]].concat(D.classes.map(c=>[c.id,c.name])),t('all_classes'))}</div>`:`<div class="filters">${sel('rar',[['5',TIERN(5)],['4',TIERN(4)],['3',TIERN(3)],['2',TIERN(2)]],t('all'))}</div>`}
+  <div class="grid">${l.map(x=>`<div class="card" id="${x.id}"${x.ult?` style="border-color:${ULT}"`:''}><div class="hd">${icon(x.icon,40,x.ult?`box-shadow:0 0 10px ${ULT}`:'')}<div><b style="color:${x.ult?ULT:rc(x.rar)}">${esc(x.name)}</b><small>${esc(x.ult?G('rar_ultimate'):(TIERN(x.rar)||''))}${x.cls?' · '+esc(t('cls_only',clsName(x.cls))):''}</small></div></div><p class="desc">${esc(x.desc)}</p></div>`).join('')}</div>`}
 
-function pPets(){return `<h1 class="pg">${esc(G('nav_minion'))}</h1><div class="grid">${D.pets.map(x=>`<div class="card" id="${x.id}"${x.ult?' style="border-color:#ff2a2a"':''}><div class="hd">${icon(x.icon,48,x.ult?'box-shadow:0 0 10px #ff2a2a':'')}<div><b style="color:${x.ult?'#ff2a2a':rc(x.rar)}">${esc(x.name)}</b><small>${x.ult?esc(G('rar_ultimate'))+' · ':''}${esc(x.trick)}</small></div></div>${x.ult?`<p class="desc" style="color:#ff8a8a">${esc(G('ult_pet_tip'))}</p>`:''}
+function pPets(){const l=D.pets.filter(x=>F.ptab!=='ult'||x.ult);return `<h1 class="pg">${esc(G('nav_minion'))}</h1>${tabs('ptab',[['',t('all')],['ult',G('rar_ultimate'),ULT]])}${F.ptab==='ult'?`<p class="lead" style="color:#ff8a8a">${esc(G('ult_pet_tip'))}</p>`:''}<div class="grid">${l.map(x=>`<div class="card" id="${x.id}"${x.ult?' style="border-color:#ff2a2a"':''}><div class="hd">${icon(x.icon,48,x.ult?'box-shadow:0 0 10px #ff2a2a':'')}<div><b style="color:${x.ult?'#ff2a2a':rc(x.rar)}">${esc(x.name)}</b><small>${x.ult?esc(G('rar_ultimate'))+' · ':''}${esc(x.trick)}</small></div></div>${x.ult?`<p class="desc" style="color:#ff8a8a">${esc(G('ult_pet_tip'))}</p>`:''}
   <div class="mini">${x.stars.map((s,i)=>`<div class="row"><b style="color:var(--gold);min-width:30px">${i+1}★</b><span>${esc(s)}</span></div>`).join('')}</div></div>`).join('')}</div>`}
+
+function pSupports(){const u=F.stab==='ult',sk=id=>D.skills[id];
+  const l=Object.values(D.supports).filter(x=>u?x.ult:true).filter(x=>{const s=sk(x.for);return !F.supcls||(s&&s.cls===F.supcls)})
+    .sort((a,b)=>{const sa=sk(a.for)||{},sb=sk(b.for)||{};return (sa.cls||'').localeCompare(sb.cls||'')||(sa.lvl||0)-(sb.lvl||0)||(sa.name||'').localeCompare(sb.name||'')||(a.ult-b.ult)||a.name.localeCompare(b.name)});
+  return `<h1 class="pg">${esc(t('w_supstones'))}</h1>${tabs('stab',[['',t('all')],['ult',G('rar_ultimate'),ULT]])}
+  <p class="lead"${u?' style="color:#ff8a8a"':''}>${esc(u?t('w_ult_sup'):t('w_sup_intro'))}</p>
+  <div class="filters">${sel('supcls',D.classes.map(c=>[c.id,c.name]),t('all_classes'))}</div>
+  <div class="grid">${l.map(x=>{const s=sk(x.for);return `<div class="card" id="${x.id}"${x.ult?` style="border-color:${ULT}"`:''}><div class="hd">${icon(x.icon,40,x.ult?`box-shadow:0 0 10px ${ULT}`:'')}<div><b style="color:${x.ult?ULT:'var(--teal)'}">${esc(x.name)}</b><small>${esc(x.ult?G('stone_support_ult'):G('stone_support'))}${s?' · '+esc(clsName(s.cls))+' · '+esc(t('lvl',x.lvl)):''}</small></div></div><p class="desc">${esc(x.desc)}</p>${s?`<div class="mini"><a class="row" href="wiki/#/skills/${s.id}" style="text-decoration:none;color:var(--ink)">${icon(s.icon,28)}<span><b>${esc(s.name)}</b></span></a></div>`:''}${x.ult?`<p class="desc" style="color:#ff8a8a">${esc(G('stone_sup_drop_ult'))}</p>`:''}</div>`}).join('')}</div>`}
 
 function bCard(x,col){const m=[];if(x.max>1)m.push(t('w_stacks',x.max));if(x.ms>0)m.push(t('w_secs',(x.ms/1000).toLocaleString(LANG)));if(x.lvl)m.push(G('prof_lvl')+' '+x.lvl);
   return `<div class="card" id="${x.id}"><div class="hd">${icon(x.icon,40)}<div><b${col?` style="color:#${col}"`:''}>${esc(x.name)}</b><small>${esc(m.join(' · '))}</small></div></div><p class="desc">${esc(x.desc)}</p></div>`}
@@ -186,6 +198,7 @@ function buildIdx(){const plain=s=>String(s||'').replace(/\{[^}]*\}|\[[^\]]*\]/g
   D.sigils.forEach(x=>add('sigils',x.id,x.name,x.desc,x.icon));D.kon.forEach(x=>add('kon',x.id,x.name,x.desc,x.icon));
   D.gems.forEach(x=>add('gems',x.id,x.name,[x.weapon,x.armor,x.acc].join(' '),x.icon));D.charms.forEach(x=>add('charms',x.id,x.name,x.desc,x.icon));
   D.pets.forEach(x=>add('pets',x.id,x.name,x.trick+' '+x.stars.join(' '),x.icon));
+  Object.values(D.supports).forEach(x=>add('supports',x.id,x.name,x.desc,x.icon));
   [].concat(D.status||[],D.buffs||[],D.auras||[]).forEach(x=>add('buffs',x.id,x.name,x.desc,x.icon))}
 function pSearch(q){const words=q.toLowerCase().split(/\s+/).filter(Boolean);const secN=Object.fromEntries(SECS().map(x=>[x[0],x[1]]));
   const hits=IDX.filter(e=>words.every(w=>e.hay.includes(w))).sort((a,b)=>(b.name.toLowerCase().includes(words[0])-a.name.toLowerCase().includes(words[0])));
@@ -194,12 +207,13 @@ function pSearch(q){const words=q.toLowerCase().split(/\s+/).filter(Boolean);con
 /* ---------- Anzeigen ---------- */
 function show(){const r=route();side();const q=$('#q').value.trim();
   if(q){$('#page').innerHTML=pSearch(q);return}
-  const P={classes:pClasses,skills:pSkills,talents:pTalents,asc:pAsc,stats:pStats,sigils:pSigils,kon:pKon,gems:pGems,charms:pCharms,pets:pPets,buffs:pBuffs};
+  const P={classes:pClasses,skills:pSkills,talents:pTalents,asc:pAsc,stats:pStats,sigils:pSigils,kon:pKon,gems:pGems,charms:pCharms,pets:pPets,supports:pSupports,buffs:pBuffs};
   $('#page').innerHTML=(P[r.sec]||pOverview)();
   for(const a of $('#page').querySelectorAll('[data-nav]'))a.href=a.dataset.nav+(LANG==='en'?'':'?lang='+LANG);
   if(r.id){const el=document.getElementById(r.id);if(el){el.scrollIntoView({block:'start'});el.classList.add('hit')}}else window.scrollTo(0,0)}
 addEventListener('hashchange',()=>{$('#q').value='';show()});
 document.addEventListener('change',e=>{const k=e.target.dataset.f;if(k){F[k]=e.target.value;show()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){F[b.dataset.tab]=b.dataset.v;show()}});
 let qT=0;$('#q').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(show,150)});
 async function load(l){const [d,tx]=await Promise.all([fetch(`data/${l}.json`).then(r=>r.json()),DK.texts(l)]);D=d;EN=tx.en;TX=tx.tx;LANG=l;
   $('#q').placeholder=t('w_search');document.title='Dungekon Online · '+t('wiki');
