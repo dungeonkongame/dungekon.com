@@ -8,7 +8,7 @@
 <link rel="icon" href="art/icon.webp">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dungekon build planner</title>
-<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="common.css?v=0.53.179">
 <style>
 :root{color-scheme:dark;--bg:#0b0e19;--panel:#111628;--slot:#080b15;--raised:#1b2238;--line:#2c3a63;--gold:#f0c66a;--edge:#c9a052;--ink:#e6dccb;--dim:#9298aa;--red:#c2372e;--good:#7fbf5a;--bad:#e0645a;--t0:#ff5348;--kon:#ff4fd8;--teal:#5fd3c6;
 --r0:#5fd35f;--r1:#5b9bff;--r2:#ffe04a;--r3:#ff8a2b;--r4:#35e6d4;--r5:#ffdb9a}
@@ -17,7 +17,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Alegreya
 h1,h2,h3{font-family:Cinzel,Georgia,"Noto Serif",serif;font-weight:700;line-height:1.05;margin:0;color:var(--gold)}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.ic{display:inline-block;flex:none;width:var(--s,40px);height:var(--s,40px);background:var(--slot) url(atlas.webp) no-repeat;border-radius:6px}
+.ic{display:inline-block;flex:none;width:var(--s,40px);height:var(--s,40px);background:var(--slot) url(atlas.webp?v=0.53.179) no-repeat;border-radius:6px}
 .btn{background:var(--red);border:1px solid #e05a50;border-radius:10px;padding:10px 18px;min-height:46px;font-weight:800;color:#fff}
 .btn.alt{background:#141a30;border-color:var(--line);color:var(--ink)}
 .btn:disabled{opacity:.45;cursor:default}
@@ -27,7 +27,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 </head>
 <body data-page="planner">
 <header id="top"></header>
-<script src="common.js"></script>
+<script src="common.js?v=0.53.179"></script>
 
 <style>
 #home{min-height:100vh;display:grid;grid-template-rows:auto 1fr}
@@ -804,7 +804,7 @@ function pickLang(){const q=new URLSearchParams(location.search).get('lang');let
   if(!l){try{l=localStorage.getItem(LKEY)}catch(e){}}
   return LANGS.some(x=>x[0]===l)?l:'en'}
 async function loadLang(l){
-  const [d,tx]=await Promise.all([fetch(`data/${l}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}),l==='en'?Promise.resolve({}):fetch(`i18n/${l}.json`).then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+  const [d,tx]=await Promise.all([fetch(`data/${l}.json?v=0.53.179`).then(r=>{if(!r.ok)throw 0;return r.json()}),l==='en'?Promise.resolve({}):fetch(`i18n/${l}.json?v=0.53.179`).then(r=>r.ok?r.json():{}).catch(()=>({}))]);
   D=d;TX=tx;LANG=l;
   for(const k in B2)delete B2[k];
   for(const b in D.boards){for(const id of D.boards[b].nodes)B2[id]=b;for(const id of D.boards[b].specials)B2[id]=b}
@@ -820,7 +820,7 @@ async function setLang(l){
 }
 $('#lang').addEventListener('change',e=>setLang(e.target.value));
 (async()=>{
-  try{const [en,a]=await Promise.all([fetch('i18n/en.json').then(r=>r.json()),fetch('atlas.json').then(r=>r.json())]);EN=en;A=a;await loadLang(pickLang())}
+  try{const [en,a]=await Promise.all([fetch('i18n/en.json?v=0.53.179').then(r=>r.json()),fetch('atlas.json?v=0.53.179').then(r=>r.json())]);EN=en;A=a;await loadLang(pickLang())}
   catch(e){$('#h-msg').textContent='The planner data could not be loaded.';$('#h-loadbox').hidden=false;return}
   const h=location.hash.slice(1);
   if(h.startsWith('DK1-')){try{await openViewer(h)}catch(e){}}

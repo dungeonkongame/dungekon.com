@@ -11,7 +11,7 @@
 <meta property="og:description" content="Every class, skill, talent, item value, sigil, charm and pet.">
 <meta property="og:image" content="art/pano.webp">
 <link rel="icon" href="art/icon.webp">
-<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="common.css?v=0.53.179">
 <style>
 .wrap{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px) 50px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
@@ -72,7 +72,7 @@ td.t0{color:var(--t0)}
 </head>
 <body data-page="wiki">
 <header id="top"></header>
-<script src="common.js"></script>
+<script src="common.js?v=0.53.179"></script>
 <div class="wrap">
   <aside id="side"></aside>
   <main>
@@ -215,12 +215,12 @@ addEventListener('hashchange',()=>{$('#q').value='';show()});
 document.addEventListener('change',e=>{const k=e.target.dataset.f;if(k){F[k]=e.target.value;show()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){F[b.dataset.tab]=b.dataset.v;show()}});
 let qT=0;$('#q').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(show,150)});
-async function load(l){const [d,tx]=await Promise.all([fetch(`data/${l}.json`).then(r=>r.json()),DK.texts(l)]);D=d;EN=tx.en;TX=tx.tx;LANG=l;
+async function load(l){const [d,tx]=await Promise.all([fetch(`data/${l}.json?v=0.53.179`).then(r=>r.json()),DK.texts(l)]);D=d;EN=tx.en;TX=tx.tx;LANG=l;
   $('#q').placeholder=t('w_search');document.title='Dungekon Online · '+t('wiki');
   for(const el of document.querySelectorAll('[data-t]'))el.textContent=t(el.dataset.t);
   buildIdx();DK.setLang(l);show()}
 $('#lang').addEventListener('change',e=>load(e.target.value));
-(async()=>{A=await fetch('atlas.json').then(r=>r.json());await load(DK.pick())})();
+(async()=>{A=await fetch('atlas.json?v=0.53.179').then(r=>r.json());await load(DK.pick())})();
 }
 </script>
 </body>
